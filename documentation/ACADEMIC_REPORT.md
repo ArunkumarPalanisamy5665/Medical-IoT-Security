@@ -18,7 +18,8 @@ Healthcare IoMT devices—including patient monitors, infusion pumps, and smart 
 ## 3. Dataset & Leakage-Free Preprocessing
 
 - **Dataset Provenance:** A `35,530`-flow multi-protocol **CICIoMT2024 subset** obtained from the public HuggingFace mirror (`somnath0100/CICIoMT2024Small`), derived from the Canadian Institute for Cybersecurity (UNB) CICIoMT2024 dataset (`https://www.unb.ca/cic/datasets/iomt-dataset-2024.html`). Redistribution and usage remain subject to the original UNB CICIoMT2024 academic terms.
-- **Raw vs. Processed Counts:** Raw loaded flows: `35,530` (`77` numeric/protocol features after dropping `Flow ID`, `Src IP`, `Dst IP`, `Src Port`, `Dst Port`, `Timestamp`). After removing `1,341` feature-space duplicates, **`34,189`** unique flows remain.
+- **Raw vs. Processed Counts:** Raw loaded flows: `35,530`. With `Src Port` and `Dst Port` previously retained, `17` duplicates were removed (`35,513` net). After excluding `Src Port` and `Dst Port` (`77` features) and downcasting `float64 -> float32`, flows differing only in ephemeral port numbers collapsed into `1,341` exact feature-space duplicates, leaving **`34,189`** unique flows (`Normal`: `14,801`, `Recon`: `7,482`, `DoS`: `4,646`, `DDoS`: `4,325`, `MQTT`: `1,563`, `Spoofing`: `1,372`).
+- **Cross-Partition Overlap:** Across the `40` selected features, only `12` unique feature vectors appear in both Train and Test (`0` between Calibration and Test). Within each category, timestamps are ordered monotonically (`Train <= Cal <= Val <= Test`), with 1-second timestamp ties noted at `DDoS` (`14:59:31`) and `DoS` (`18:26:07`, `17:19:18`) boundaries.
 - **Dataset Class Proportions:** `Normal`: `15,000` (`42.2%`), `Recon`: `8,000` (`22.5%`), `DoS`: `4,815` (`13.6%`), `DDoS`: `4,332` (`12.2%`), `MQTT`: `1,996` (`5.6%`), `Spoofing`: `1,387` (`3.9%`). *(Note: These reflect the assembled dataset subset's proportions—57.8% malicious—not real-world hospital traffic prevalence or predicted threat rates.)*
 - **Splitting & Preprocessing (`ColumnTransformer` fitted strictly on Train):** Per-category chronological `60% / 10% / 15% / 15%` split yielding `20,514` Train, `3,418` Calibration, `5,128` Validation, and `5,129` independent Test rows. Median imputation + `RobustScaler` + `arcsinh` + `StandardScaler` for numeric features, `OrdinalEncoder` for categoricals, followed by `VarianceThreshold`, collinearity pruning (`r > 0.98`), and Random Forest feature ranking selecting the top `40` features.
 
@@ -41,6 +42,11 @@ Healthcare IoMT devices—including patient monitors, infusion pumps, and smart 
 | **Decision Tree** | 0.5258 | 0.3632 | 0.3988 | 0.4108 | 0.1291 | 0.5892 | 0.6645 | 0.170 |
 | **Random Forest** | 0.5245 | 0.3975 | 0.4888 | 0.4249 | 0.1342 | 0.5751 | 0.9048 | 0.354 |
 | **XGBoost (Selected)** | **0.7670** | **0.5990** | **0.6493** | **0.6536** | **0.0586** | **0.3464** | **0.9315** | 1.799 |
+
+### 4.3 Two-Stage End-to-End Pipeline & Calibration Quality (n = 5,129)
+
+- **Two-Stage Pipeline (Binary Random Forest -> Multiclass XGBoost on `heldout_test_manifest.csv`):** Accuracy = **`0.7639`**, Macro-F1 = **`0.5200`**, Weighted-F1 = **`0.7368`** (note: `387` malicious-predicted flows where multiclass XGBoost predicted `Normal` fell back to `"Attack"`, primarily in `DoS`).
+- **Calibration (`FrozenEstimator` + Sigmoid on `X_cal`, Brier / LogLoss):** Binary Random Forest improved from `0.1295 / 0.3843` (raw) to **`0.0768 / 0.2646`** (calibrated); Binary XGBoost improved from `0.0878 / 0.2843` to **`0.0734 / 0.2398`**; Multiclass XGBoost LogLoss improved from `1.4917` to **`1.3797`** (Brier `0.3834` raw vs `0.3893` calibrated). See `documentation/screenshots_saas/reliability_{binary,multiclass}.png`.
 
 ## 5. Intelligent Cybersecurity Risk Assessment Methodology
 
