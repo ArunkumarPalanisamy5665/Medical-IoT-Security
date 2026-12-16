@@ -185,9 +185,11 @@ def predict_records(
     else:
         multi_conf = bin_conf
 
-    # Compute bounded anomaly context from robust-scaled feature L2 norm
+    # Compute bounded anomaly context using training-derived 99th percentile feature L2 norm
     norms = np.linalg.norm(X_inf, axis=1)
-    p99 = float(np.percentile(norms, 99)) if len(norms) > 1 else max(float(norms[0]), 1.0)
+    p99 = float(bundle.get("train_norm_p99", 0.0) or 0.0)
+    if p99 <= 0.0:
+        p99 = float(np.percentile(norms, 99)) if len(norms) > 1 else max(float(norms[0]), 1.0)
     anom_scores = np.clip(norms / max(p99, 1e-6), 0.0, 1.0)
 
     records = []

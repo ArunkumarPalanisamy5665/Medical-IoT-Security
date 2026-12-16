@@ -1,7 +1,7 @@
 # Technical Viva Questions & Answers
 
 **Q1. Why did you choose Macro F1-score instead of Accuracy for model selection?**
-- Medical IoT cybersecurity datasets are heavily imbalanced (e.g., ~87.5% Normal vs ~12.5% Attack in WUSTL-EHMS-2020). A naive classifier predicting all traffic as Normal achieves high accuracy while missing every attack. Macro F1-score weights each class equally, penalizing poor minority-class attack recall and precision.
+- Medical IoT cybersecurity datasets are heavily imbalanced (e.g., volumetric DDoS/DoS/Normal vs minority Spoofing and MQTT classes in CICIoMT2024). A naive classifier predicting all traffic as Normal achieves high accuracy while missing every attack. Macro F1-score weights each class equally, penalizing poor minority-class attack recall and precision.
 
 **Q2. How did you prevent data leakage in your preprocessing pipeline?**
 - We split the dataset into Train (70%), Validation (15%), and Test (15%) **before** fitting any `SimpleImputer`, `RobustScaler`, `OrdinalEncoder`, or feature selector (`VarianceThreshold`, correlation pruning, and Random Forest ranking). All transformers are fitted strictly on `X_train` and applied via `.transform()` to validation and test splits. We also drop testbed identifier columns (MACs, IPs, timestamps) so models cannot memorize lab addresses.

@@ -58,25 +58,11 @@ def render_overview_dashboard(
 
     st.markdown("<br>", unsafe_allow_html=True)
 
-    # Middle Row: Traffic Overview Trend + Top Attack Types Donut
+    # Middle Row: Binary Class Balance + Top Attack Types Donut
     left_col, right_col = st.columns([1.45, 1.0])
     with left_col:
         with st.container(border=True):
-            if active_df is not None and "binary_label" in active_df.columns:
-                n_buckets = 12
-                idx_splits = np.array_split(active_df["binary_label"].to_numpy(), n_buckets)
-                trend_rows = []
-                for i, seg in enumerate(idx_splits, start=1):
-                    trend_rows.append(
-                        {
-                            "Segment": f"S{i}",
-                            "Normal": int((seg == 0).sum()),
-                            "Malicious": int((seg == 1).sum()),
-                        }
-                    )
-                st.plotly_chart(plot_traffic_overview_trend(pd.DataFrame(trend_rows)), width='stretch')
-            else:
-                st.info("Load the dataset into session via Dataset Management to render segment trends.")
+            st.plotly_chart(plot_attack_donut(bin_dist, "Normal vs Malicious Flow Balance"), width='stretch')
 
     with right_col:
         with st.container(border=True):

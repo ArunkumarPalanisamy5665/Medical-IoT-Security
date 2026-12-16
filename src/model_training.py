@@ -11,8 +11,10 @@ import joblib
 import numpy as np
 from sklearn.calibration import CalibratedClassifierCV
 from sklearn.ensemble import RandomForestClassifier
+from sklearn.frozen import FrozenEstimator
 from sklearn.linear_model import LogisticRegression
 from sklearn.tree import DecisionTreeClassifier
+from sklearn.utils.class_weight import compute_sample_weight
 from xgboost import XGBClassifier
 
 from config.settings import (
@@ -44,7 +46,7 @@ def _build_estimator(
     if name == "Logistic Regression":
         return LogisticRegression(
             C=float(cfg.get("C", 1.0)),
-            max_iter=int(cfg.get("max_iter", 500)),
+            max_iter=int(cfg.get("max_iter", 1000)),
             class_weight="balanced",
             random_state=random_state,
         )
@@ -82,25 +84,27 @@ def _build_estimator(
     raise ValueError(f"Unsupported model: {name}")
 
 
-def _maybe_calibrate(estimator: Any, X_val: np.ndarray, y_val: np.ndarray, enable: bool) -> Any:
-    """Optionally calibrate probabilities on validation data using sigmoid (Platt) scaling."""
+def _maybe_calibrate(estimator: Any, X_cal: np.ndarray, y_cal: np.ndarray, enable: bool) -> Any:
+    """Calibrate probabilities on dedicated calibration data using FrozenEstimator + sigmoid (Platt) scaling."""
     if not enable:
         return estimator
-    unique, counts = np.unique(y_val, return_counts=True)
+    unique, counts = np.unique(y_cal, return_counts=True)
     if len(unique) < 2 or counts.min() < 5:
         return estimator
-    try:
-        calibrated = CalibratedClassifierCV(estimator=estimator, method="sigmoid", cv="prefit")
-        calibrated.fit(X_val, y_val)
-        return calibrated
-    except Exception:
-        return estimator
+    calibrated = CalibratedClassifierCV(
+        estimator=FrozenEstimator(estimator),
+        method="sigmoid",
+    )
+    calibrated.fit(X_cal, y_cal)
+    return calibrated
 
 
 def _train_task_models(
     task_name: str,
     X_train: np.ndarray,
     y_train: np.ndarray,
+    X_cal: np.ndarray,
+    y_cal: np.ndarray,
     X_val: np.ndarray,
     y_val: np.ndarray,
     X_test: np.ndarray,
@@ -120,6 +124,7 @@ def _train_task_models(
     results: Dict[str, Any] = {}
     trained_models: Dict[str, Any] = {}
     raw_models: Dict[str, Any] = {}
+    calibration_verified: Dict[str, bool] = {}
 
     for idx, name in enumerate(model_names):
         if progress_callback:
@@ -135,12 +140,17 @@ def _train_task_models(
         )
 
         t0 = time.perf_counter()
-        estimator.fit(X_train, y_train)
+        if name == "XGBoost" and n_classes > 2:
+            sample_weights = compute_sample_weight("balanced", y_train)
+            estimator.fit(X_train, y_train, sample_weight=sample_weights)
+        else:
+            estimator.fit(X_train, y_train)
         train_time = time.perf_counter() - t0
 
         raw_models[name] = estimator
-        served_model = _maybe_calibrate(estimator, X_val, y_val, enable=calibrate_probabilities)
+        served_model = _maybe_calibrate(estimator, X_cal, y_cal, enable=calibrate_probabilities)
         trained_models[name] = served_model
+        calibration_verified[name] = isinstance(served_model, CalibratedClassifierCV)
 
         val_metrics = evaluate_classifier(
             served_model, X_val, y_val, class_names=class_names, train_time_sec=train_time
@@ -169,6 +179,7 @@ def _train_task_models(
         "trained_models": trained_models,
         "raw_models": raw_models,
         "class_names": class_names,
+        "calibration_verified": calibration_verified,
     }
 
 
@@ -189,6 +200,8 @@ def train_and_evaluate_all(
         task_name="Binary (Normal vs Malicious)",
         X_train=prepared.X_train,
         y_train=prepared.y_train_bin,
+        X_cal=prepared.X_cal,
+        y_cal=prepared.y_cal_bin,
         X_val=prepared.X_val,
         y_val=prepared.y_val_bin,
         X_test=prepared.X_test,
@@ -207,6 +220,8 @@ def train_and_evaluate_all(
             task_name="Multiclass (Attack Categories)",
             X_train=prepared.X_train,
             y_train=prepared.y_train_multi,
+            X_cal=prepared.X_cal,
+            y_cal=prepared.y_cal_multi,
             X_val=prepared.X_val,
             y_val=prepared.y_val_multi,
             X_test=prepared.X_test,
@@ -250,6 +265,13 @@ def train_and_evaluate_all(
         "selected_features": prepared.selected_feature_names,
         "preprocessing_summary": prepared.summary.to_dict(),
         "calibrated_probabilities": calibrate_probabilities,
+        "calibration_method": "FrozenEstimator + CalibratedClassifierCV(method='sigmoid')",
+        "calibration_verified": {
+            "binary": binary_outcome["calibration_verified"],
+            "multiclass": multi_outcome["calibration_verified"],
+        },
+        "split_strategy": prepared.split_strategy,
+        "multiclass_xgb_sample_weighted": True,
     }
 
     (models_dir / EVALUATION_SUMMARY_FILENAME).write_text(

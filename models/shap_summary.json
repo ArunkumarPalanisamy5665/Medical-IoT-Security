@@ -1,166 +1,166 @@
 {
-  "base_value": 0.001972,
+  "base_value": 0.50006,
   "samples_explained": 200,
   "feature_importance": [
     {
-      "feature": "Bwd IAT Min",
-      "mean_abs_shap": 1.23308
-    },
-    {
-      "feature": "Bwd Init Win Bytes",
-      "mean_abs_shap": 0.759935
-    },
-    {
-      "feature": "Dst Port",
-      "mean_abs_shap": 0.737002
-    },
-    {
-      "feature": "Src Port",
-      "mean_abs_shap": 0.733568
-    },
-    {
-      "feature": "Flow Duration",
-      "mean_abs_shap": 0.690137
-    },
-    {
-      "feature": "SYN Flag Count",
-      "mean_abs_shap": 0.650463
+      "feature": "FWD Init Win Bytes",
+      "mean_abs_shap": 0.053717
     },
     {
       "feature": "Subflow Fwd Bytes",
-      "mean_abs_shap": 0.406666
-    },
-    {
-      "feature": "Bwd Packets/s",
-      "mean_abs_shap": 0.340308
-    },
-    {
-      "feature": "FWD Init Win Bytes",
-      "mean_abs_shap": 0.275346
-    },
-    {
-      "feature": "Flow Packets/s",
-      "mean_abs_shap": 0.221881
-    },
-    {
-      "feature": "Flow IAT Mean",
-      "mean_abs_shap": 0.221202
-    },
-    {
-      "feature": "Flow IAT Max",
-      "mean_abs_shap": 0.205859
-    },
-    {
-      "feature": "Fwd Header Length",
-      "mean_abs_shap": 0.153805
-    },
-    {
-      "feature": "Fwd Seg Size Min",
-      "mean_abs_shap": 0.148108
-    },
-    {
-      "feature": "Fwd IAT Min",
-      "mean_abs_shap": 0.13731
-    },
-    {
-      "feature": "Total Length of Fwd Packet",
-      "mean_abs_shap": 0.136035
-    },
-    {
-      "feature": "Subflow Bwd Packets",
-      "mean_abs_shap": 0.135883
-    },
-    {
-      "feature": "Active Mean",
-      "mean_abs_shap": 0.116544
-    },
-    {
-      "feature": "Flow IAT Min",
-      "mean_abs_shap": 0.110141
-    },
-    {
-      "feature": "Total Length of Bwd Packet",
-      "mean_abs_shap": 0.076584
-    },
-    {
-      "feature": "Active Max",
-      "mean_abs_shap": 0.075495
-    },
-    {
-      "feature": "Flow IAT Std",
-      "mean_abs_shap": 0.068165
+      "mean_abs_shap": 0.033055
     },
     {
       "feature": "Packet Length Mean",
-      "mean_abs_shap": 0.064419
+      "mean_abs_shap": 0.031021
     },
     {
-      "feature": "Idle Std",
-      "mean_abs_shap": 0.057614
+      "feature": "Bwd IAT Max",
+      "mean_abs_shap": 0.025643
     },
     {
-      "feature": "Packet Length Min",
-      "mean_abs_shap": 0.057154
+      "feature": "Bwd Init Win Bytes",
+      "mean_abs_shap": 0.022536
     },
     {
-      "feature": "Flow Bytes/s",
-      "mean_abs_shap": 0.055805
+      "feature": "Bwd IAT Total",
+      "mean_abs_shap": 0.02249
     },
     {
-      "feature": "Total Fwd Packet",
-      "mean_abs_shap": 0.047875
+      "feature": "Flow Duration",
+      "mean_abs_shap": 0.021949
     },
     {
-      "feature": "Packet Length Max",
-      "mean_abs_shap": 0.04653
+      "feature": "SYN Flag Count",
+      "mean_abs_shap": 0.02151
     },
     {
-      "feature": "Packet Length Std",
-      "mean_abs_shap": 0.045462
+      "feature": "Bwd IAT Mean",
+      "mean_abs_shap": 0.020928
     },
     {
-      "feature": "Fwd Packet Length Std",
-      "mean_abs_shap": 0.039228
+      "feature": "Flow Packets/s",
+      "mean_abs_shap": 0.018706
     },
     {
-      "feature": "RST Flag Count",
-      "mean_abs_shap": 0.030541
+      "feature": "Bwd IAT Min",
+      "mean_abs_shap": 0.016791
     },
     {
-      "feature": "Bwd Packet Length Mean",
-      "mean_abs_shap": 0.027869
+      "feature": "Subflow Bwd Packets",
+      "mean_abs_shap": 0.016723
     },
     {
-      "feature": "Fwd Packet Length Max",
-      "mean_abs_shap": 0.027663
+      "feature": "Fwd IAT Total",
+      "mean_abs_shap": 0.016217
     },
     {
-      "feature": "Fwd Packet Length Mean",
-      "mean_abs_shap": 0.026944
+      "feature": "Fwd Seg Size Min",
+      "mean_abs_shap": 0.015221
     },
     {
-      "feature": "Subflow Fwd Packets",
-      "mean_abs_shap": 0.025052
-    },
-    {
-      "feature": "Bwd Packet Length Max",
-      "mean_abs_shap": 0.01717
-    },
-    {
-      "feature": "Total Bwd packets",
-      "mean_abs_shap": 0.016162
+      "feature": "Idle Min",
+      "mean_abs_shap": 0.01508
     },
     {
       "feature": "PSH Flag Count",
-      "mean_abs_shap": 0.014945
+      "mean_abs_shap": 0.014096
     },
     {
-      "feature": "Packet Length Variance",
-      "mean_abs_shap": 0.014237
+      "feature": "Packet Length Max",
+      "mean_abs_shap": 0.014012
+    },
+    {
+      "feature": "Bwd Packets/s",
+      "mean_abs_shap": 0.013556
+    },
+    {
+      "feature": "Flow IAT Mean",
+      "mean_abs_shap": 0.012922
+    },
+    {
+      "feature": "Total Length of Fwd Packet",
+      "mean_abs_shap": 0.011747
+    },
+    {
+      "feature": "Subflow Fwd Packets",
+      "mean_abs_shap": 0.009944
+    },
+    {
+      "feature": "Fwd Header Length",
+      "mean_abs_shap": 0.009887
+    },
+    {
+      "feature": "Fwd IAT Mean",
+      "mean_abs_shap": 0.009059
+    },
+    {
+      "feature": "Total Fwd Packet",
+      "mean_abs_shap": 0.008912
+    },
+    {
+      "feature": "Flow IAT Min",
+      "mean_abs_shap": 0.008391
+    },
+    {
+      "feature": "Flow IAT Std",
+      "mean_abs_shap": 0.008147
+    },
+    {
+      "feature": "Fwd IAT Min",
+      "mean_abs_shap": 0.008047
+    },
+    {
+      "feature": "Fwd Packet Length Mean",
+      "mean_abs_shap": 0.007808
+    },
+    {
+      "feature": "Total Length of Bwd Packet",
+      "mean_abs_shap": 0.007291
+    },
+    {
+      "feature": "Fwd Act Data Pkts",
+      "mean_abs_shap": 0.006798
+    },
+    {
+      "feature": "Total Bwd packets",
+      "mean_abs_shap": 0.006075
+    },
+    {
+      "feature": "Flow Bytes/s",
+      "mean_abs_shap": 0.005514
+    },
+    {
+      "feature": "Fwd Packet Length Max",
+      "mean_abs_shap": 0.005488
+    },
+    {
+      "feature": "Bwd Packet Length Mean",
+      "mean_abs_shap": 0.005336
+    },
+    {
+      "feature": "Fwd Packet Length Std",
+      "mean_abs_shap": 0.004496
+    },
+    {
+      "feature": "Bwd IAT Std",
+      "mean_abs_shap": 0.003732
+    },
+    {
+      "feature": "Active Min",
+      "mean_abs_shap": 0.003351
+    },
+    {
+      "feature": "Bwd Packet Length Std",
+      "mean_abs_shap": 0.002737
     },
     {
       "feature": "Fwd Packet Length Min",
-      "mean_abs_shap": 0.014177
+      "mean_abs_shap": 0.001859
+    },
+    {
+      "feature": "Packet Length Min",
+      "mean_abs_shap": 0.001656
     }
   ]
 }

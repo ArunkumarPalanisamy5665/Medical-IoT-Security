@@ -23,14 +23,14 @@
     "Dataset Replay": {
       "has_banner": true,
       "has_history": true,
-      "echarts_canvases": 3
+      "echarts_canvases": 4
     },
     "Threat Prediction": {
-      "has_200_flows": false
+      "has_200_flows": true
     },
     "Models & Eval": {
       "has_xgboost": true,
-      "echarts_canvases": 0
+      "echarts_canvases": 4
     },
     "Explainable AI": {
       "has_global": true,

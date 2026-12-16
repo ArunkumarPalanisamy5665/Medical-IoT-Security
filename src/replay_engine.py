@@ -65,30 +65,52 @@ class ReplaySessionState:
 def build_heldout_replay_pool(
     df: pd.DataFrame,
     random_state: int = RANDOM_STATE,
+    models_dir: Path = MODELS_DIR,
 ) -> pd.DataFrame:
     """
-    Reconstruct the exact leakage-free held-out test split (15% of deduplicated rows)
-    so replay never uses training or validation records.
+    Load the exact persisted held-out test manifest (models/heldout_test_manifest.csv)
+    when available and schema-compatible, or reconstruct the 15% held-out split
+    so replay never uses training, calibration, or validation records.
     """
+    manifest_path = models_dir / "heldout_test_manifest.csv"
+    if manifest_path.exists():
+        manifest_df = pd.read_csv(manifest_path, low_memory=False)
+        if not manifest_df.empty and (
+            df is None
+            or (len(df) >= len(manifest_df) and set(manifest_df.columns).issubset(set(df.columns)))
+        ):
+            out = manifest_df.reset_index(drop=True).copy()
+            out["_actual_binary"] = out["binary_label"].map({0: "Normal", 1: "Malicious"}).fillna("Malicious")
+            out["_actual_category"] = out["attack_category"].astype(str)
+            return out
+
     if "binary_label" not in df.columns or "attack_category" not in df.columns:
         raise ValueError("Dataset must contain 'binary_label' and 'attack_category' columns.")
 
-    work_df = df.drop_duplicates().reset_index(drop=True)
-    temp_ratio = VAL_RATIO + TEST_RATIO
+    work_df = df.copy()
+    if "_capture_timestamp" in work_df.columns:
+        work_df = work_df.drop(columns=["_capture_timestamp"])
+    work_df = work_df.drop_duplicates().reset_index(drop=True)
     strat_all = _safe_stratify(work_df["attack_category"].astype(str))
     _, df_temp = train_test_split(
         work_df,
-        test_size=temp_ratio,
+        test_size=0.40,
         random_state=random_state,
         stratify=strat_all,
     )
-    rel_test = TEST_RATIO / max(temp_ratio, 1e-9)
     strat_temp = _safe_stratify(df_temp["attack_category"].astype(str))
-    _, df_test = train_test_split(
+    _, df_val_test = train_test_split(
         df_temp,
-        test_size=rel_test,
+        test_size=0.75,
         random_state=random_state,
         stratify=strat_temp,
+    )
+    strat_vt = _safe_stratify(df_val_test["attack_category"].astype(str))
+    _, df_test = train_test_split(
+        df_val_test,
+        test_size=0.50,
+        random_state=random_state,
+        stratify=strat_vt,
     )
     out = df_test.reset_index(drop=True).copy()
     out["_actual_binary"] = out["binary_label"].map({0: "Normal", 1: "Malicious"}).fillna("Malicious")

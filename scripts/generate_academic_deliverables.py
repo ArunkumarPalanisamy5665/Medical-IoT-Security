@@ -35,25 +35,29 @@ def build_docx(profile: dict, eval_sum: dict, shap_sum: dict) -> Path:
     doc.add_paragraph("Final-Year Academic Project Report | Domain: Cybersecurity, IoMT, Machine Learning, XAI")
 
     prep = eval_sum["preprocessing_summary"]
+    best_bin = eval_sum["best_binary_model"]
+    best_multi = eval_sum["best_multiclass_model"]
 
     doc.add_heading("1. Abstract", level=1)
     doc.add_paragraph(
         "Connected healthcare environments rely on Internet of Medical Things (IoMT) devices communicating over Wi-Fi, MQTT, and TCP/IP. "
-        "This project implements a locally executable, leakage-free Machine Learning and Explainable AI (SHAP) framework that detects malicious IoMT traffic, "
-        "classifies attack categories, computes transparent 0-100 cybersecurity risk scores, and presents results via an enterprise dark-mode Streamlit NIDS dashboard. "
-        f"Evaluated on {profile['row_count_loaded']:,} real CICIoMT2024 flows across 6 traffic categories, XGBoost achieved "
-        f"{eval_sum['binary_metrics']['XGBoost']['test']['accuracy']*100:.2f}% binary accuracy "
-        f"(Macro-F1={eval_sum['binary_metrics']['XGBoost']['test']['f1_macro']:.4f}) and "
-        f"{eval_sum['multiclass_metrics']['XGBoost']['test']['accuracy']*100:.2f}% multiclass accuracy "
-        f"(Macro-F1={eval_sum['multiclass_metrics']['XGBoost']['test']['f1_macro']:.4f})."
+        "This project implements a locally executable Machine Learning and Explainable AI (SHAP) framework that detects malicious IoMT traffic, "
+        "classifies attack categories, computes transparent 0-100 cybersecurity risk scores, and presents results via a React + FastAPI Security Operations platform (with Streamlit fallback). "
+        f"Evaluated on {profile['row_count_loaded']:,} real CICIoMT2024 flows across 6 traffic categories using a per-category chronological 60/10/15/15 split with Src/Dst Port exclusion, "
+        f"the best binary detector ({best_bin}) achieved {eval_sum['binary_metrics'][best_bin]['test']['accuracy']*100:.2f}% accuracy "
+        f"(Macro-F1={eval_sum['binary_metrics'][best_bin]['test']['f1_macro']:.4f}) and "
+        f"the best multiclass detector ({best_multi}) achieved {eval_sum['multiclass_metrics'][best_multi]['test']['accuracy']*100:.2f}% accuracy "
+        f"(Macro-F1={eval_sum['multiclass_metrics'][best_multi]['test']['f1_macro']:.4f})."
     )
 
-    doc.add_heading("2. Dataset & Leakage-Free Preprocessing", level=1)
+    doc.add_heading("2. Dataset & Leakage-Reduced Preprocessing", level=1)
     doc.add_paragraph(
         f"Dataset: {profile['dataset_name']} ({profile['schema_type']})\n"
         f"Raw Rows: {profile['row_count_total']:,} | Duplicates Removed: {prep['duplicates_removed']} | Net Rows: {prep['total_rows_after_dedup']:,}\n"
-        f"Train / Validation / Test Split: {prep['train_rows']:,} / {prep['val_rows']:,} / {prep['test_rows']:,}\n"
-        f"Features Selected (strictly on Train): {len(eval_sum['selected_features'])} of {len(profile['feature_columns'])}\n"
+        f"Split Strategy: {eval_sum.get('split_strategy', 'per_category_chronological_60_10_15_15')}\n"
+        f"Train / Calibration / Validation / Test Split: {prep['train_rows']:,} / {prep.get('cal_rows', 0):,} / {prep['val_rows']:,} / {prep['test_rows']:,}\n"
+        f"Features Selected (strictly on Train): {len(eval_sum['selected_features'])} of {len(profile['feature_columns'])} (Src Port & Dst Port excluded)\n"
+        f"Calibration: {eval_sum.get('calibration_method', 'FrozenEstimator + CalibratedClassifierCV(sigmoid)')}\n"
         f"Class Distribution: {profile['category_distribution']}"
     )
 
@@ -82,19 +86,21 @@ def build_docx(profile: dict, eval_sum: dict, shap_sum: dict) -> Path:
 
     doc.add_heading("5. Risk Assessment & Limitations", level=1)
     doc.add_paragraph(
-        "Risk Score Formula (Malicious): clip(severity_weight * 65 + calibrated_confidence * 25 + flow_anomaly * 10, 0, 100). "
-        "Limitations: Evaluated on an offline 35,530-row streaming subset of CICIoMT2024; stratified random splitting of sequential scenario flows "
-        "may place temporally adjacent flows across splits; cybersecurity risk scores do not represent clinically validated patient safety ratings."
+        "Risk Score Formula (Malicious): clip(severity_weight * 65 + calibrated_confidence * 25 + flow_anomaly * 10, 0, 100), "
+        f"where flow_anomaly uses the training-derived 99th-percentile L2 norm (train_norm_p99={prep.get('train_norm_p99', 1.0)}). "
+        "Limitations: Evaluated on an offline 35,530-row subset of CICIoMT2024 using per-category chronological splitting; "
+        "cross-session/testbed generalization beyond CICIoMT2024 is not established, Virtual Hospital devices are illustrative, "
+        "and cybersecurity risk scores are heuristic assessments that do not represent clinically validated patient safety ratings."
     )
 
-    doc.add_heading("6. Hardware-Free Replay, Caching Optimization & RBAC", level=1)
+    doc.add_heading("6. Product Architecture, Replay & RBAC", level=1)
     doc.add_paragraph(
-        "• P0 Inference Caching: Thread-safe in-memory artifact caching reduced single-record latency from 32.45 ms to 17.71 ms (1.83x speedup) "
-        "and achieved 61,193.5 rec/s batch throughput (87.05 ms for 5,327 held-out flows, 381.2 MB peak RSS on 8 GB RAM).\n"
-        "• P1 Recorded Dataset Replay Simulation: Dedicated replay console streaming genuine held-out CICIoMT2024 test records across Normal, Recon, DoS, DDoS, MQTT, Spoofing, and Mixed scenarios "
+        "• ML Integrity & Caching: Thread-safe in-memory artifact caching, FrozenEstimator probability calibration on dedicated calibration data, "
+        "RobustScaler + arcsinh + StandardScaler numeric pipeline, and training-derived sample weights for multiclass XGBoost.\n"
+        "• Recorded Dataset Replay Simulation: Dedicated SSE replay console streaming the persisted heldout_test_manifest.csv across Normal, Recon, DoS, DDoS, MQTT, Spoofing, and Mixed scenarios "
         "with Start/Pause/Resume/Stop/Reset controls, live accuracy tracking, SHAP explanations, defensive recommendations, and CSV/PDF export (clearly labeled as recorded replay, not live hardware).\n"
-        "• P2 Authentication & Server-Side RBAC: SQLite database (users, sessions, audit_logs), Argon2id password hashing, 5-attempt lockout, 8-hour session TTL, "
-        "Admin vs Security Analyst role enforcement, last-active-Admin protection, and 15/15 passing pytest tests + Playwright Chromium QA."
+        "• Academic Mode & Enterprise Mode: Guided college demo with Virtual Hospital Topology, persistent Threat Alerts & Incident Lifecycle (Detected -> Acknowledged -> Investigating -> Resolved), "
+        "SQLite + Argon2id authentication, HttpOnly/CSRF protection, Admin vs Security Analyst RBAC, simulated billing quotas, and 22/22 passing pytest tests + Playwright Chromium QA."
     )
 
     out_path = DOC_DIR / "ACADEMIC_PROJECT_REPORT.docx"
@@ -117,7 +123,7 @@ def build_pdf(profile: dict, eval_sum: dict, shap_sum: dict) -> Path:
          "Software-based Medical IoT cybersecurity framework using leakage-free ML (LR, DT, RF, XGBoost), calibrated 0-100 risk scoring, and SHAP XAI on CICIoMT2024."),
         ("2. Dataset Reconciliation",
          f"File: {profile['dataset_name']} | Raw: {profile['row_count_total']:,} | Duplicates Removed: {prep['duplicates_removed']} | "
-         f"Train/Val/Test: {prep['train_rows']:,}/{prep['val_rows']:,}/{prep['test_rows']:,} | Selected Features: {len(eval_sum['selected_features'])}"),
+         f"Train/Cal/Val/Test: {prep['train_rows']:,}/{prep.get('cal_rows', 0):,}/{prep['val_rows']:,}/{prep['test_rows']:,} | Selected Features: {len(eval_sum['selected_features'])}"),
     ]
 
     for heading, body in sections:
@@ -172,9 +178,8 @@ def build_pdf(profile: dict, eval_sum: dict, shap_sum: dict) -> Path:
     pdf.multi_cell(
         pdf.epw,
         5.5,
-        "P0: Thread-safe ML artifact caching (1.83x single-record speedup; 61,193.5 rec/s batch). "
-        "P1: Recorded Dataset Replay Simulation on held-out CICIoMT2024 test split (no live hardware). "
-        "P2: SQLite + Argon2id authentication, Admin & Security Analyst RBAC, lockout, and audit logs (15/15 pytest passed).",
+        "React + FastAPI + Streamlit fallback; FrozenEstimator calibration on X_cal; persisted heldout_test_manifest.csv replay (no live hardware); "
+        "Virtual Hospital Topology, Alerts/Incidents lifecycle, SQLite + Argon2id RBAC, and 22/22 pytest + Playwright Chromium QA verified.",
         new_x=XPos.LMARGIN,
         new_y=YPos.NEXT,
     )
@@ -213,8 +218,10 @@ def build_pptx(profile: dict, eval_sum: dict, shap_sum: dict) -> Path:
             p.space_after = PptxPt(10)
 
     prep = eval_sum["preprocessing_summary"]
-    bx = eval_sum["binary_metrics"]["XGBoost"]["test"]
-    mx = eval_sum["multiclass_metrics"]["XGBoost"]["test"]
+    best_bin = eval_sum["best_binary_model"]
+    best_multi = eval_sum["best_multiclass_model"]
+    bx = eval_sum["binary_metrics"][best_bin]["test"]
+    mx = eval_sum["multiclass_metrics"][best_multi]["test"]
 
     add_slide(
         "Medical IoT Security Assessment Framework",
@@ -238,16 +245,16 @@ def build_pptx(profile: dict, eval_sum: dict, shap_sum: dict) -> Path:
             f"Real Dataset: {profile['dataset_name']} ({profile['row_count_total']:,} flows, {len(profile['feature_columns'])} features)",
             f"Categories: {profile['category_distribution']}",
             f"Deduplication: {prep['duplicates_removed']} removed -> {prep['total_rows_after_dedup']:,} net rows",
-            f"Stratified Split (70/15/15): {prep['train_rows']:,} Train / {prep['val_rows']:,} Val / {prep['test_rows']:,} Test",
-            "Imputation, RobustScaler, OrdinalEncoder & RF feature selection fitted strictly on Train.",
+            f"Chronological Per-Category Split (60/10/15/15): {prep['train_rows']:,} Train / {prep.get('cal_rows', 0):,} Cal / {prep['val_rows']:,} Val / {prep['test_rows']:,} Test",
+            "Src/Dst Ports excluded; RobustScaler + arcsinh + StandardScaler & RF selection fitted strictly on Train.",
         ],
     )
     add_slide(
         "Experimental Results (Independent Test Split)",
         [
-            f"Best Binary Model (XGBoost): Accuracy={bx['accuracy']*100:.2f}%, Macro-F1={bx['f1_macro']:.4f}, FPR={bx['fpr']:.4f}, FNR={bx['fnr']:.4f}, AUC={bx['roc_auc']:.4f}",
-            f"Best Multiclass Model (XGBoost): Accuracy={mx['accuracy']*100:.2f}%, Macro-F1={mx['f1_macro']:.4f}, FPR={mx['fpr']:.4f}, FNR={mx['fnr']:.4f}, AUC={mx['roc_auc']:.4f}",
-            "Benchmarked against Logistic Regression, Decision Tree, and Random Forest.",
+            f"Best Binary Model ({best_bin}): Accuracy={bx['accuracy']*100:.2f}%, Macro-F1={bx['f1_macro']:.4f}, FPR={bx['fpr']:.4f}, FNR={bx['fnr']:.4f}, AUC={bx['roc_auc']:.4f}",
+            f"Best Multiclass Model ({best_multi}): Accuracy={mx['accuracy']*100:.2f}%, Macro-F1={mx['f1_macro']:.4f}, FPR={mx['fpr']:.4f}, FNR={mx['fnr']:.4f}, AUC={mx['roc_auc']:.4f}",
+            "Benchmarked against Logistic Regression, Decision Tree, Random Forest, and XGBoost.",
         ],
     )
     add_slide(
@@ -279,9 +286,9 @@ def build_pptx(profile: dict, eval_sum: dict, shap_sum: dict) -> Path:
     add_slide(
         "Conclusion, Deliverables & Future Work",
         [
-            "Delivered 9 Streamlit views in a dark-mode NIDS dashboard with Replay, RBAC, and CSV/PDF export.",
-            "15/15 Pytest tests and full Playwright Chromium QA (Desktop/Tablet/Mobile) verified with 0 page errors.",
-            "Future Work: Live PCAP/MQTT stream ingestion, official session-disjoint splits, federated IoMT IDS.",
+            "Delivered React + FastAPI SaaS SOC (Academic & Enterprise Modes, Virtual Hospital, Alerts/Incidents, RBAC) + Streamlit fallback.",
+            "22/22 Pytest tests and full Playwright Chromium QA (Desktop/Tablet/Mobile) verified with 0 page errors.",
+            "Future Work: Live PCAP/MQTT stream ingestion, multi-session cross-hospital validation, federated IoMT IDS.",
         ],
     )
 

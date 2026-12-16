@@ -7,8 +7,6 @@
   "was_sampled": false,
   "column_count": 85,
   "feature_columns": [
-    "Src Port",
-    "Dst Port",
     "Protocol",
     "Flow Duration",
     "Total Fwd Packet",
@@ -88,8 +86,6 @@
     "Idle Min"
   ],
   "numeric_columns": [
-    "Src Port",
-    "Dst Port",
     "Protocol",
     "Flow Duration",
     "Total Fwd Packet",
@@ -172,12 +168,14 @@
   "dropped_identifier_columns": [
     "Flow ID",
     "Src IP",
+    "Src Port",
     "Dst IP",
+    "Dst Port",
     "Timestamp"
   ],
   "missing_values_total": 80,
   "infinite_values_total": 856,
-  "duplicate_rows": 17,
+  "duplicate_rows": 1410,
   "binary_distribution": {
     "Malicious": 20530,
     "Normal": 15000
@@ -194,7 +192,7 @@
   "warnings": [
     "Detected 80 missing values (will be imputed on training split).",
     "Detected 856 infinite values (will be converted to NaN and imputed).",
-    "Detected 17 duplicate feature rows."
+    "Detected 1,410 duplicate feature rows."
   ],
   "errors": []
 }

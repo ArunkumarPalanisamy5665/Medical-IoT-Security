@@ -90,9 +90,9 @@ export function OverviewPage() {
   const profile = data?.dataset_profile;
   const evalSum = data?.eval_summary;
   const billing = data?.billing;
-  const segments = data?.segment_trend || [];
   const modelComp = evalSum?.model_comparison || [];
   const catDist: Record<string, number> = profile?.category_distribution || {};
+  const catEntries = Object.entries(catDist).sort((a, b) => b[1] - a[1]);
 
   const totalRows = profile?.row_count_total || 0;
   const maliciousRows = Object.entries(catDist)
@@ -105,42 +105,38 @@ export function OverviewPage() {
   const selectedAlert =
     filteredAlerts.find((a) => a.Record_Index === selectedIdx) || filteredAlerts[0] || alerts[0];
 
-  const segmentOption: EChartsOption = {
+  const categoryDistOption: EChartsOption = {
     tooltip: {
       trigger: "axis",
+      axisPointer: { type: "shadow" },
       backgroundColor: ct.tooltipBg,
       borderColor: ct.tooltipBorder,
       textStyle: { color: ct.titleColor },
     },
-    legend: { top: 0, textStyle: { color: ct.textColor, fontSize: 11 } },
-    grid: { left: 45, right: 16, top: 34, bottom: 26 },
+    grid: { left: 72, right: 20, top: 18, bottom: 26 },
     xAxis: {
-      type: "category",
-      data: segments.map((s: { segment: string }) => s.segment),
-      axisLabel: { color: ct.textColor, fontSize: 10 },
-      axisLine: { lineStyle: { color: ct.gridColor } },
-    },
-    yAxis: {
       type: "value",
       axisLabel: { color: ct.textColor, fontSize: 10 },
       splitLine: { lineStyle: { color: ct.gridColor } },
     },
+    yAxis: {
+      type: "category",
+      data: catEntries.map(([name]) => name).reverse(),
+      axisLabel: { color: ct.textColor, fontSize: 11 },
+      axisLine: { lineStyle: { color: ct.gridColor } },
+    },
     series: [
       {
-        name: "Normal",
-        type: "line",
-        smooth: true,
-        areaStyle: { opacity: 0.16 },
-        itemStyle: { color: "#10B981" },
-        data: segments.map((s: { normal: number }) => s.normal),
-      },
-      {
-        name: "Malicious",
-        type: "line",
-        smooth: true,
-        areaStyle: { opacity: 0.18 },
-        itemStyle: { color: "#EF4444" },
-        data: segments.map((s: { malicious: number }) => s.malicious),
+        name: "Flow Records",
+        type: "bar",
+        barWidth: 16,
+        data: catEntries.map(([name, val]) => ({
+          value: val,
+          itemStyle: {
+            color: ["normal", "benign"].includes(name.toLowerCase()) ? "#10B981" : "#38BDF8",
+            borderRadius: [0, 4, 4, 0],
+          },
+        })).reverse(),
       },
     ],
   };
@@ -253,12 +249,12 @@ export function OverviewPage() {
         <Card className="lg:col-span-5">
           <CardHeader>
             <div>
-              <h2 className="text-sm font-semibold">Traffic Segment Overview</h2>
-              <p className="text-[11px] text-[var(--text-muted)]">Normal vs Malicious flows across dataset windows</p>
+              <h2 className="text-sm font-semibold">Traffic Class Distribution</h2>
+              <p className="text-[11px] text-[var(--text-muted)]">Verified record counts per traffic category</p>
             </div>
           </CardHeader>
           <CardContent>
-            <EChartBox option={segmentOption} height={240} />
+            <EChartBox option={categoryDistOption} height={240} />
           </CardContent>
         </Card>
 

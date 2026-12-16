@@ -13,7 +13,7 @@ from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import LabelEncoder, OrdinalEncoder, RobustScaler
+from sklearn.preprocessing import FunctionTransformer, LabelEncoder, OrdinalEncoder, RobustScaler, StandardScaler
 
 from config.settings import (
     MODELS_DIR,
@@ -32,6 +32,7 @@ class PreprocessingSummary:
     total_rows_after_dedup: int
     duplicates_removed: int
     train_rows: int
+    cal_rows: int
     val_rows: int
     test_rows: int
     numeric_features: int
@@ -39,6 +40,8 @@ class PreprocessingSummary:
     selected_features: List[str]
     class_names_multiclass: List[str]
     imbalance_strategy: str
+    split_strategy: str = "per_category_chronological_60_10_15_15"
+    train_norm_p99: float = 1.0
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -47,12 +50,15 @@ class PreprocessingSummary:
 @dataclass
 class PreparedDatasets:
     X_train: np.ndarray
+    X_cal: np.ndarray
     X_val: np.ndarray
     X_test: np.ndarray
     y_train_bin: np.ndarray
+    y_cal_bin: np.ndarray
     y_val_bin: np.ndarray
     y_test_bin: np.ndarray
     y_train_multi: np.ndarray
+    y_cal_multi: np.ndarray
     y_val_multi: np.ndarray
     y_test_multi: np.ndarray
     selected_feature_names: List[str]
@@ -61,6 +67,9 @@ class PreparedDatasets:
     preprocessor: ColumnTransformer
     summary: PreprocessingSummary
     feature_selection_report: FeatureSelectionReport
+    train_norm_p99: float = 1.0
+    split_strategy: str = "per_category_chronological_60_10_15_15"
+    test_manifest_df: Optional[pd.DataFrame] = None
 
 
 def _clean_infinities(df: pd.DataFrame, numeric_cols: List[str]) -> pd.DataFrame:
@@ -90,10 +99,15 @@ def prepare_ml_datasets(
     or feature selection to strictly prevent data leakage.
     """
     work_df = df.copy()
+    has_ts = "_capture_timestamp" in work_df.columns
+    ts_series = work_df.pop("_capture_timestamp") if has_ts else None
     rows_before = len(work_df)
 
     if remove_duplicates:
-        work_df = work_df.drop_duplicates().reset_index(drop=True)
+        dedup_mask = ~work_df.duplicated()
+        work_df = work_df.loc[dedup_mask].reset_index(drop=True)
+        if ts_series is not None:
+            ts_series = ts_series.loc[dedup_mask].reset_index(drop=True)
     rows_after = len(work_df)
     dups_removed = rows_before - rows_after
 
@@ -110,29 +124,63 @@ def prepare_ml_datasets(
     le = LabelEncoder()
     y_multi = le.fit_transform(work_df["attack_category"].astype(str))
 
-    # First split: Train vs Temp (Val + Test)
-    temp_ratio = VAL_RATIO + TEST_RATIO
-    strat_all = _safe_stratify(pd.Series(y_multi))
-    X_train_raw, X_temp_raw, yb_train, yb_temp, ym_train, ym_temp = train_test_split(
-        X_raw,
-        y_bin,
-        y_multi,
-        test_size=temp_ratio,
-        random_state=random_state,
-        stratify=strat_all,
-    )
+    # Split 60% Train / 10% Calibration / 15% Validation / 15% Test
+    # Use per-category chronological splitting when capture timestamps are available
+    # so every attack class is represented in all splits without temporal interleaving.
+    if ts_series is not None and ts_series.notna().all():
+        split_strategy = "per_category_chronological_60_10_15_15"
+        train_idx, cal_idx, val_idx, test_idx = [], [], [], []
+        for cat_val in np.unique(y_multi):
+            cat_positions = np.where(y_multi == cat_val)[0]
+            cat_ts = ts_series.iloc[cat_positions].to_numpy()
+            order = np.argsort(cat_ts, kind="mergesort")
+            ordered_pos = cat_positions[order]
+            n_cat = len(ordered_pos)
+            n_train = max(1, int(round(0.60 * n_cat)))
+            n_cal = max(1, int(round(0.10 * n_cat)))
+            n_val = max(1, int(round(0.15 * n_cat)))
+            while n_train + n_cal + n_val >= n_cat and n_train > 1:
+                n_train -= 1
+            train_idx.extend(ordered_pos[:n_train].tolist())
+            cal_idx.extend(ordered_pos[n_train : n_train + n_cal].tolist())
+            val_idx.extend(ordered_pos[n_train + n_cal : n_train + n_cal + n_val].tolist())
+            test_idx.extend(ordered_pos[n_train + n_cal + n_val :].tolist())
+        train_idx = np.array(sorted(train_idx), dtype=np.int64)
+        cal_idx = np.array(sorted(cal_idx), dtype=np.int64)
+        val_idx = np.array(sorted(val_idx), dtype=np.int64)
+        test_idx = np.array(sorted(test_idx), dtype=np.int64)
+    else:
+        split_strategy = "stratified_random_60_10_15_15_no_timestamp"
+        all_idx = np.arange(len(X_raw), dtype=np.int64)
+        strat_all = _safe_stratify(pd.Series(y_multi))
+        train_idx, temp_idx = train_test_split(
+            all_idx,
+            test_size=0.40,
+            random_state=random_state,
+            stratify=strat_all,
+        )
+        strat_temp = _safe_stratify(pd.Series(y_multi[temp_idx]))
+        cal_idx, val_test_idx = train_test_split(
+            temp_idx,
+            test_size=0.75,  # 0.75 * 0.40 = 0.30 (15% val + 15% test)
+            random_state=random_state,
+            stratify=strat_temp,
+        )
+        strat_vt = _safe_stratify(pd.Series(y_multi[val_test_idx]))
+        val_idx, test_idx = train_test_split(
+            val_test_idx,
+            test_size=0.50,
+            random_state=random_state,
+            stratify=strat_vt,
+        )
 
-    # Second split: Val vs Test (50/50 of temp_ratio)
-    val_share = TEST_RATIO / temp_ratio
-    strat_temp = _safe_stratify(pd.Series(ym_temp))
-    X_val_raw, X_test_raw, yb_val, yb_test, ym_val, ym_test = train_test_split(
-        X_temp_raw,
-        yb_temp,
-        ym_temp,
-        test_size=val_share,
-        random_state=random_state,
-        stratify=strat_temp,
-    )
+    X_train_raw = X_raw.iloc[train_idx].reset_index(drop=True)
+    X_cal_raw = X_raw.iloc[cal_idx].reset_index(drop=True)
+    X_val_raw = X_raw.iloc[val_idx].reset_index(drop=True)
+    X_test_raw = X_raw.iloc[test_idx].reset_index(drop=True)
+    yb_train, yb_cal, yb_val, yb_test = y_bin[train_idx], y_bin[cal_idx], y_bin[val_idx], y_bin[test_idx]
+    ym_train, ym_cal, ym_val, ym_test = y_multi[train_idx], y_multi[cal_idx], y_multi[val_idx], y_multi[test_idx]
+    test_manifest_df = work_df.iloc[test_idx].reset_index(drop=True)
 
     # Build leakage-free ColumnTransformer fitted ONLY on X_train_raw
     transformers = []
@@ -140,7 +188,9 @@ def prepare_ml_datasets(
         num_pipe = Pipeline(
             steps=[
                 ("imputer", SimpleImputer(strategy="median")),
-                ("scaler", RobustScaler()),
+                ("robust", RobustScaler()),
+                ("arcsinh", FunctionTransformer(np.arcsinh, validate=False)),
+                ("scaler", StandardScaler()),
             ]
         )
         transformers.append(("num", num_pipe, numeric_cols))
@@ -159,6 +209,7 @@ def prepare_ml_datasets(
 
     preprocessor = ColumnTransformer(transformers=transformers, remainder="drop")
     X_train_trans = preprocessor.fit_transform(X_train_raw).astype(np.float32)
+    X_cal_trans = preprocessor.transform(X_cal_raw).astype(np.float32)
     X_val_trans = preprocessor.transform(X_val_raw).astype(np.float32)
     X_test_trans = preprocessor.transform(X_test_raw).astype(np.float32)
 
@@ -175,31 +226,43 @@ def prepare_ml_datasets(
 
     selected_indices = [all_trans_names.index(name) for name in selected_names]
     X_train_sel = X_train_trans[:, selected_indices]
+    X_cal_sel = X_cal_trans[:, selected_indices]
     X_val_sel = X_val_trans[:, selected_indices]
     X_test_sel = X_test_trans[:, selected_indices]
+
+    # Compute 99th percentile anomaly norm exclusively on training observations
+    train_norms = np.linalg.norm(X_train_sel, axis=1)
+    train_norm_p99 = float(np.percentile(train_norms, 99)) if len(train_norms) > 0 else 1.0
+    train_norm_p99 = max(train_norm_p99, 1e-6)
 
     summary = PreprocessingSummary(
         total_rows_before_dedup=rows_before,
         total_rows_after_dedup=rows_after,
         duplicates_removed=dups_removed,
         train_rows=len(X_train_sel),
+        cal_rows=len(X_cal_sel),
         val_rows=len(X_val_sel),
         test_rows=len(X_test_sel),
         numeric_features=len(numeric_cols),
         categorical_features=len(categorical_cols),
         selected_features=selected_names,
         class_names_multiclass=[str(c) for c in le.classes_],
-        imbalance_strategy="class_weight='balanced' / scale_pos_weight (training fold only)",
+        imbalance_strategy="class_weight='balanced' / scale_pos_weight & compute_sample_weight (training fold only)",
+        split_strategy=split_strategy,
+        train_norm_p99=round(train_norm_p99, 6),
     )
 
     return PreparedDatasets(
         X_train=X_train_sel,
+        X_cal=X_cal_sel,
         X_val=X_val_sel,
         X_test=X_test_sel,
         y_train_bin=yb_train,
+        y_cal_bin=yb_cal,
         y_val_bin=yb_val,
         y_test_bin=yb_test,
         y_train_multi=ym_train,
+        y_cal_multi=ym_cal,
         y_val_multi=ym_val,
         y_test_multi=ym_test,
         selected_feature_names=selected_names,
@@ -208,6 +271,9 @@ def prepare_ml_datasets(
         preprocessor=preprocessor,
         summary=summary,
         feature_selection_report=fs_report,
+        train_norm_p99=train_norm_p99,
+        split_strategy=split_strategy,
+        test_manifest_df=test_manifest_df,
     )
 
 
@@ -234,9 +300,14 @@ def save_preprocessing_bundle(
         "categorical_columns": categorical_columns,
         "summary": prepared.summary.to_dict(),
         "feature_selection_report": prepared.feature_selection_report.to_dict(),
+        "train_norm_p99": prepared.train_norm_p99,
+        "split_strategy": prepared.split_strategy,
     }
     out_path = output_dir / PREPROCESSOR_FILENAME
     joblib.dump(bundle, out_path, compress=3)
+    if prepared.test_manifest_df is not None:
+        manifest_path = output_dir / "heldout_test_manifest.csv"
+        prepared.test_manifest_df.to_csv(manifest_path, index=False)
     from src.prediction import clear_inference_cache
 
     clear_inference_cache(output_dir)
