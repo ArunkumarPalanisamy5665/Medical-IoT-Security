@@ -77,7 +77,7 @@ def run_saas_qa() -> Dict[str, Any]:
         }
 
         # 4. SSE Dataset Replay (Start -> wait -> Pause -> SHAP)
-        page.get_by_role("link", name="Dataset Replay").click()
+        page.get_by_role("link", name="Map & Replay").click()
         page.wait_for_url("**/app/replay")
         page.wait_for_timeout(600)
         page.get_by_role("button", name="Start").click()
@@ -95,7 +95,7 @@ def run_saas_qa() -> Dict[str, Any]:
         }
 
         # 5. Threat Prediction (200-flow Demo)
-        page.get_by_role("link", name="Threat Prediction").click()
+        page.get_by_role("link", name="Threat Hunt").click()
         page.wait_for_url("**/app/predict")
         page.get_by_role("button", name="Run Held-Out Demo Batch (200 Flows)").click()
         page.wait_for_timeout(1500)
@@ -105,7 +105,7 @@ def run_saas_qa() -> Dict[str, Any]:
         }
 
         # 6. Models & Eval
-        page.get_by_role("link", name="Models & Eval").click()
+        page.get_by_role("link", name="Detections & ML").click()
         page.wait_for_url("**/app/models")
         page.wait_for_timeout(900)
         page.screenshot(path=str(OUT_DIR / "07_models_dark.png"), full_page=True)
@@ -127,7 +127,7 @@ def run_saas_qa() -> Dict[str, Any]:
         }
 
         # 8. Security Reports (Download PDF)
-        page.get_by_role("link", name="Security Reports").click()
+        page.get_by_role("link", name="Reports").click()
         page.wait_for_url("**/app/reports")
         page.wait_for_timeout(500)
         with page.expect_download() as dl_info:
@@ -160,7 +160,7 @@ def run_saas_qa() -> Dict[str, Any]:
         page.wait_for_timeout(600)
         page.screenshot(path=str(OUT_DIR / "11_settings_light.png"), full_page=True)
         is_light = page.evaluate("document.documentElement.classList.contains('light')")
-        page.get_by_role("link", name="Security Overview").click()
+        page.get_by_role("link", name="Dashboard").click()
         page.wait_for_timeout(800)
         page.screenshot(path=str(OUT_DIR / "12_overview_light.png"), full_page=True)
         results["pages"]["Light Theme"] = {"light_class_applied": is_light}
@@ -181,7 +181,7 @@ def run_saas_qa() -> Dict[str, Any]:
         page.wait_for_timeout(600)
         nav_text = page.locator("aside").first.inner_text()
         results["pages"]["Analyst RBAC"] = {
-            "has_replay": "Dataset Replay" in nav_text,
+            "has_replay": "Map & Replay" in nav_text,
             "admin_links_hidden": all(x not in nav_text for x in ["Users & Audit", "Datasets", "Preprocessing"]),
         }
 

@@ -13,6 +13,7 @@ import {
   Menu,
   Moon,
   PlayCircle,
+  Search,
   Settings,
   ShieldAlert,
   ShieldCheck,
@@ -35,12 +36,12 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { to: "/app/overview", label: "Security Overview", icon: LayoutDashboard, permission: "view_dashboard" },
-  { to: "/app/replay", label: "Dataset Replay", icon: PlayCircle, permission: "run_replay" },
-  { to: "/app/predict", label: "Threat Prediction", icon: ShieldAlert, permission: "run_prediction" },
-  { to: "/app/models", label: "Models & Eval", icon: Cpu, permission: "view_model_eval" },
+  { to: "/app/overview", label: "Dashboard", icon: LayoutDashboard, permission: "view_dashboard" },
+  { to: "/app/replay", label: "Map & Replay", icon: PlayCircle, permission: "run_replay" },
+  { to: "/app/predict", label: "Threat Hunt", icon: ShieldAlert, permission: "run_prediction" },
+  { to: "/app/models", label: "Detections & ML", icon: Cpu, permission: "view_model_eval" },
   { to: "/app/xai", label: "Explainable AI", icon: Activity, permission: "view_xai" },
-  { to: "/app/reports", label: "Security Reports", icon: FileText, permission: "export_reports" },
+  { to: "/app/reports", label: "Reports", icon: FileText, permission: "export_reports" },
   { to: "/app/datasets", label: "Datasets", icon: Database, permission: "manage_datasets" },
   { to: "/app/preprocessing", label: "Preprocessing", icon: Sliders, permission: "run_preprocessing" },
   { to: "/app/users", label: "Users & Audit", icon: Users, permission: "manage_users" },
@@ -50,6 +51,7 @@ const NAV_ITEMS: NavItem[] = [
 export function AppShell() {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [quickSearch, setQuickSearch] = useState("");
   const { theme, toggleTheme } = useThemeStore();
   const { user, hasPermission, logout } = useAuthStore();
   const navigate = useNavigate();
@@ -67,18 +69,44 @@ export function AppShell() {
     navigate("/login", { replace: true });
   }
 
+  function handleQuickSearch(e: React.FormEvent) {
+    e.preventDefault();
+    const q = quickSearch.trim().toLowerCase();
+    if (!q) return;
+    if (q.includes("replay") || q.includes("map") || q.includes("ddos") || q.includes("mqtt")) {
+      navigate("/app/replay");
+    } else if (q.includes("predict") || q.includes("hunt")) {
+      navigate("/app/predict");
+    } else if (q.includes("shap") || q.includes("xai")) {
+      navigate("/app/xai");
+    } else if (q.includes("report") || q.includes("pdf")) {
+      navigate("/app/reports");
+    } else if (q.includes("user") || q.includes("audit")) {
+      navigate("/app/users");
+    } else {
+      navigate("/app/overview");
+    }
+  }
+
+  const initials = (user?.full_name || "SA")
+    .split(" ")
+    .map((w) => w[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+
   const sidebarContent = (
     <div className="flex h-full flex-col justify-between">
       <div>
         <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 py-4">
           <Link to="/app/overview" className="flex items-center gap-2.5 overflow-hidden">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-primary)]/15 text-[var(--accent-primary)]">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-primary)]/15 text-[var(--accent-primary)] border border-[var(--accent-primary)]/30">
               <ShieldCheck className="h-5 w-5" />
             </div>
             {!collapsed && (
               <div className="truncate">
-                <div className="text-sm font-bold leading-tight">IoMT Shield</div>
-                <div className="text-[11px] text-[var(--text-muted)]">Healthcare SOC</div>
+                <div className="text-sm font-bold leading-tight tracking-tight">IoMT Shield</div>
+                <div className="text-[11px] text-[var(--text-muted)]">by Cyber SOC</div>
               </div>
             )}
           </Link>
@@ -101,10 +129,10 @@ export function AppShell() {
                 to={item.to}
                 onClick={() => setMobileOpen(false)}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                  `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all ${
                     isActive
-                      ? "bg-[var(--accent-primary)]/15 text-[var(--accent-primary)]"
-                      : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface-alt)] hover:text-[var(--text-primary)]"
+                      ? "glow-nav-active text-[var(--accent-primary)]"
+                      : "text-[var(--text-secondary)] border border-transparent hover:bg-[var(--bg-surface-alt)] hover:text-[var(--text-primary)]"
                   }`
                 }
               >
@@ -117,17 +145,10 @@ export function AppShell() {
       </div>
 
       <div className="border-t border-[var(--border-subtle)] p-3 space-y-2">
-        {!collapsed && user && (
-          <div className="rounded-lg bg-[var(--bg-surface-alt)] px-3 py-2.5">
-            <div className="truncate text-xs font-semibold">{user.full_name}</div>
-            <div className="mt-1 flex items-center justify-between gap-2">
-              <span className="font-mono-tech text-[11px] text-[var(--text-muted)] truncate">
-                @{user.username}
-              </span>
-              <Badge variant={user.role === "admin" ? "purple" : "accent"}>
-                {user.role.toUpperCase()}
-              </Badge>
-            </div>
+        {!collapsed && (
+          <div className="px-2 py-1 text-[10px] font-mono-tech text-[var(--text-muted)] space-y-0.5">
+            <div>Engine: XGBoost + SHAP</div>
+            <div>Mode: Dataset Evaluation</div>
           </div>
         )}
         <button
@@ -147,7 +168,7 @@ export function AppShell() {
       {/* Desktop Sidebar */}
       <aside
         className={`hidden lg:flex flex-col shrink-0 border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] transition-all duration-200 ${
-          collapsed ? "w-16" : "w-64"
+          collapsed ? "w-16" : "w-60"
         }`}
       >
         {sidebarContent}
@@ -156,10 +177,7 @@ export function AppShell() {
       {/* Mobile Drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div
-            className="fixed inset-0 bg-black/60"
-            onClick={() => setMobileOpen(false)}
-          />
+          <div className="fixed inset-0 bg-black/60" onClick={() => setMobileOpen(false)} />
           <aside className="relative z-10 w-64 bg-[var(--bg-surface)] border-r border-[var(--border-subtle)] flex flex-col">
             <button
               type="button"
@@ -176,8 +194,8 @@ export function AppShell() {
 
       {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 px-4 py-3 backdrop-blur-md sm:px-6">
-          <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 px-4 py-2.5 backdrop-blur-md sm:px-6">
+          <div className="flex items-center gap-3 flex-1 max-w-md">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
@@ -186,14 +204,26 @@ export function AppShell() {
             >
               <Menu className="h-4 w-4" />
             </button>
-            <span className="text-xs font-medium text-[var(--text-secondary)] hidden sm:inline">
-              Medical IoT Security Assessment Framework
-            </span>
+            <form onSubmit={handleQuickSearch} className="relative w-full hidden sm:block">
+              <Search className="h-3.5 w-3.5 absolute left-3 top-2.5 text-[var(--text-muted)]" />
+              <input
+                type="text"
+                value={quickSearch}
+                onChange={(e) => setQuickSearch(e.target.value)}
+                placeholder="Search threats, replay, SHAP, reports..."
+                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-alt)] pl-8 pr-3 py-1.5 text-xs focus:border-[var(--accent-primary)] focus:outline-none"
+              />
+            </form>
           </div>
 
           <div className="flex items-center gap-2.5">
+            {user && (
+              <Badge variant={user.role === "admin" ? "warning" : "accent"} className="hidden md:inline-flex">
+                {user.role === "admin" ? "ADMIN MODE" : "ANALYST MODE"}
+              </Badge>
+            )}
             {billing && (
-              <Link to="/app/settings" className="hidden sm:inline-flex">
+              <Link to="/app/settings" className="hidden xl:inline-flex">
                 <Badge variant="default" className="font-mono-tech">
                   {billing.plan_name} •{" "}
                   {billing.limits.monthly_flow_limit < 0
@@ -212,6 +242,20 @@ export function AppShell() {
             >
               {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
+            {user && (
+              <Link
+                to="/app/settings"
+                className="flex items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-alt)] px-2.5 py-1 hover:border-[var(--accent-primary)]/40 transition-colors"
+              >
+                <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--accent-primary)]/20 text-[11px] font-bold text-[var(--accent-primary)]">
+                  {initials}
+                </div>
+                <div className="hidden sm:block text-left leading-tight">
+                  <div className="text-xs font-semibold">{user.full_name}</div>
+                  <div className="text-[10px] font-mono-tech text-[var(--text-muted)]">@{user.username}</div>
+                </div>
+              </Link>
+            )}
           </div>
         </header>
 

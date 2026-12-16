@@ -17,13 +17,13 @@
     "Overview": {
       "has_35530": true,
       "has_xgboost": true,
-      "echarts_canvases": 3,
+      "echarts_canvases": 2,
       "horizontal_overflow": false
     },
     "Dataset Replay": {
       "has_banner": true,
       "has_history": true,
-      "echarts_canvases": 3
+      "echarts_canvases": 4
     },
     "Threat Prediction": {
       "has_200_flows": true
