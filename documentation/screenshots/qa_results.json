@@ -1,0 +1,94 @@
+{
+  "url": "http://localhost:8501",
+  "http_status": 200,
+  "websocket_urls": [
+    "ws://localhost:8501/_stcore/stream"
+  ],
+  "console_errors": [
+    "Failed to fetch metrics config: TimeoutError: signal timed out",
+    "Undefined metrics config - deactivating metrics tracking."
+  ],
+  "page_errors": [],
+  "failed_requests": [
+    "https://data.streamlit.io/metrics.json: net::ERR_ABORTED"
+  ],
+  "pages": {
+    "Authentication": {
+      "login_screen_captured": true,
+      "sidebar_visible_after_login": true,
+      "screenshot": "documentation/screenshots/00_login_screen.png"
+    },
+    "Security Overview": {
+      "has_35530": true,
+      "has_all_5_cats": true,
+      "plotly_svgs": 6,
+      "horizontal_overflow": false,
+      "screenshot": "documentation/screenshots/01_security_overview.png"
+    },
+    "Dataset Management": {
+      "has_loaded_rows": true,
+      "has_features_79": true,
+      "screenshot": "documentation/screenshots/02_dataset_management.png"
+    },
+    "Data Preprocessing": {
+      "executed": true,
+      "has_split_counts": true,
+      "screenshot": "documentation/screenshots/03_data_preprocessing_executed.png"
+    },
+    "Model Training & Eval": {
+      "binary_best_xgboost": true,
+      "multiclass_tab_ok": true,
+      "plotly_svgs": 12,
+      "screenshots": [
+        "documentation/screenshots/04a_model_eval_binary.png",
+        "documentation/screenshots/04b_model_eval_multiclass.png"
+      ]
+    },
+    "Threat Prediction & Risk": {
+      "batch_success": true,
+      "single_record_result": true,
+      "screenshots": [
+        "documentation/screenshots/05a_threat_prediction_batch.png",
+        "documentation/screenshots/05b_threat_prediction_single.png"
+      ]
+    },
+    "Explainable AI (SHAP)": {
+      "has_global_importance": true,
+      "has_local_narrative": true,
+      "plotly_svgs": 6,
+      "screenshot": "documentation/screenshots/06_explainable_ai_shap.png"
+    },
+    "Security Reports": {
+      "pdf_generated": true,
+      "download_buttons": 2,
+      "screenshot": "documentation/screenshots/07_security_reports.png"
+    },
+    "Dataset Replay": {
+      "has_replay_banner": true,
+      "replayed_flows_recorded": true,
+      "plotly_svgs": 6,
+      "screenshot": "documentation/screenshots/10_dataset_replay.png"
+    },
+    "User Management & Audit": {
+      "analyst_present": true,
+      "screenshot": "documentation/screenshots/11_user_management_audit.png"
+    },
+    "Analyst RBAC Check": {
+      "has_replay": true,
+      "has_reports": true,
+      "admin_pages_hidden": true
+    }
+  },
+  "responsive_checks": {
+    "tablet": {
+      "viewport": "768x1024",
+      "horizontal_overflow": false,
+      "screenshot": "documentation/screenshots/08_tablet_responsive.png"
+    },
+    "mobile": {
+      "viewport": "390x844",
+      "horizontal_overflow": false,
+      "screenshot": "documentation/screenshots/09_mobile_responsive.png"
+    }
+  }
+}

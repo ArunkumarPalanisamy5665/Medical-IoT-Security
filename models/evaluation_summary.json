@@ -1,0 +1,1564 @@
+{
+  "best_binary_model": "XGBoost",
+  "best_multiclass_model": "XGBoost",
+  "binary_class_names": [
+    "Normal",
+    "Malicious"
+  ],
+  "multiclass_class_names": [
+    "DDoS",
+    "DoS",
+    "MQTT",
+    "Normal",
+    "Recon",
+    "Spoofing"
+  ],
+  "binary_metrics": {
+    "Logistic Regression": {
+      "validation": {
+        "accuracy": 0.7663,
+        "precision_macro": 0.7929,
+        "recall_macro": 0.7886,
+        "f1_macro": 0.7662,
+        "precision_weighted": 0.8141,
+        "recall_weighted": 0.7663,
+        "f1_weighted": 0.7654,
+        "fpr": 0.0681,
+        "fnr": 0.3547,
+        "roc_auc": 0.5486,
+        "train_time_sec": 0.226,
+        "predict_time_sec": 0.0005,
+        "confusion_matrix": [
+          [
+            2095,
+            153
+          ],
+          [
+            1092,
+            1987
+          ]
+        ],
+        "class_names": [
+          "Normal",
+          "Malicious"
+        ],
+        "classification_report": {
+          "Normal": {
+            "precision": 0.6573580169438343,
+            "recall": 0.9319395017793595,
+            "f1-score": 0.7709291628334867,
+            "support": 2248.0
+          },
+          "Malicious": {
+            "precision": 0.9285046728971963,
+            "recall": 0.6453393959077622,
+            "f1-score": 0.7614485533627131,
+            "support": 3079.0
+          },
+          "accuracy": 0.7662849633940304,
+          "macro avg": {
+            "precision": 0.7929313449205153,
+            "recall": 0.7886394488435609,
+            "f1-score": 0.7661888580980999,
+            "support": 5327.0
+          },
+          "weighted avg": {
+            "precision": 0.814080478682224,
+            "recall": 0.7662849633940304,
+            "f1-score": 0.7654493812377458,
+            "support": 5327.0
+          }
+        }
+      },
+      "test": {
+        "accuracy": 0.7663,
+        "precision_macro": 0.7968,
+        "recall_macro": 0.7902,
+        "f1_macro": 0.7661,
+        "precision_weighted": 0.819,
+        "recall_weighted": 0.7663,
+        "f1_weighted": 0.765,
+        "fpr": 0.057,
+        "fnr": 0.3627,
+        "roc_auc": 0.5469,
+        "train_time_sec": 0.226,
+        "predict_time_sec": 0.0002,
+        "confusion_matrix": [
+          [
+            2119,
+            128
+          ],
+          [
+            1117,
+            1963
+          ]
+        ],
+        "class_names": [
+          "Normal",
+          "Malicious"
+        ],
+        "classification_report": {
+          "Normal": {
+            "precision": 0.6548207663782447,
+            "recall": 0.943035157988429,
+            "f1-score": 0.7729345248951304,
+            "support": 2247.0
+          },
+          "Malicious": {
+            "precision": 0.9387852702056433,
+            "recall": 0.6373376623376623,
+            "f1-score": 0.7592341906787855,
+            "support": 3080.0
+          },
+          "accuracy": 0.7662849633940304,
+          "macro avg": {
+            "precision": 0.796803018291944,
+            "recall": 0.7901864101630456,
+            "f1-score": 0.7660843577869579,
+            "support": 5327.0
+          },
+          "weighted avg": {
+            "precision": 0.8190052363967142,
+            "recall": 0.7662849633940304,
+            "f1-score": 0.7650131752825263,
+            "support": 5327.0
+          }
+        }
+      }
+    },
+    "Decision Tree": {
+      "validation": {
+        "accuracy": 0.9769,
+        "precision_macro": 0.9753,
+        "recall_macro": 0.9777,
+        "f1_macro": 0.9764,
+        "precision_weighted": 0.9771,
+        "recall_weighted": 0.9769,
+        "f1_weighted": 0.9769,
+        "fpr": 0.0173,
+        "fnr": 0.0273,
+        "roc_auc": 0.9775,
+        "train_time_sec": 0.413,
+        "predict_time_sec": 0.0008,
+        "confusion_matrix": [
+          [
+            2209,
+            39
+          ],
+          [
+            84,
+            2995
+          ]
+        ],
+        "class_names": [
+          "Normal",
+          "Malicious"
+        ],
+        "classification_report": {
+          "Normal": {
+            "precision": 0.9633667684256433,
+            "recall": 0.9826512455516014,
+            "f1-score": 0.9729134551860824,
+            "support": 2248.0
+          },
+          "Malicious": {
+            "precision": 0.9871456822676334,
+            "recall": 0.9727184150698278,
+            "f1-score": 0.9798789465074431,
+            "support": 3079.0
+          },
+          "accuracy": 0.9769100807208561,
+          "macro avg": {
+            "precision": 0.9752562253466384,
+            "recall": 0.9776848303107146,
+            "f1-score": 0.9763962008467628,
+            "support": 5327.0
+          },
+          "weighted avg": {
+            "precision": 0.9771109538432307,
+            "recall": 0.9769100807208561,
+            "f1-score": 0.9769395013243345,
+            "support": 5327.0
+          }
+        }
+      },
+      "test": {
+        "accuracy": 0.9769,
+        "precision_macro": 0.9748,
+        "recall_macro": 0.9785,
+        "f1_macro": 0.9764,
+        "precision_weighted": 0.9774,
+        "recall_weighted": 0.9769,
+        "f1_weighted": 0.977,
+        "fpr": 0.0116,
+        "fnr": 0.0315,
+        "roc_auc": 0.9805,
+        "train_time_sec": 0.413,
+        "predict_time_sec": 0.0006,
+        "confusion_matrix": [
+          [
+            2221,
+            26
+          ],
+          [
+            97,
+            2983
+          ]
+        ],
+        "class_names": [
+          "Normal",
+          "Malicious"
+        ],
+        "classification_report": {
+          "Normal": {
+            "precision": 0.9581535806729939,
+            "recall": 0.9884290164663997,
+            "f1-score": 0.9730558598028477,
+            "support": 2247.0
+          },
+          "Malicious": {
+            "precision": 0.9913592555666334,
+            "recall": 0.9685064935064935,
+            "f1-score": 0.9797996386927246,
+            "support": 3080.0
+          },
+          "accuracy": 0.9769100807208561,
+          "macro avg": {
+            "precision": 0.9747564181198136,
+            "recall": 0.9784677549864467,
+            "f1-score": 0.9764277492477862,
+            "support": 5327.0
+          },
+          "weighted avg": {
+            "precision": 0.9773526568270036,
+            "recall": 0.9769100807208561,
+            "f1-score": 0.9769550223672969,
+            "support": 5327.0
+          }
+        }
+      }
+    },
+    "Random Forest": {
+      "validation": {
+        "accuracy": 0.9762,
+        "precision_macro": 0.9734,
+        "recall_macro": 0.979,
+        "f1_macro": 0.9757,
+        "precision_weighted": 0.9772,
+        "recall_weighted": 0.9762,
+        "f1_weighted": 0.9762,
+        "fpr": 0.0031,
+        "fnr": 0.039,
+        "roc_auc": 0.9977,
+        "train_time_sec": 0.939,
+        "predict_time_sec": 0.0381,
+        "confusion_matrix": [
+          [
+            2241,
+            7
+          ],
+          [
+            120,
+            2959
+          ]
+        ],
+        "class_names": [
+          "Normal",
+          "Malicious"
+        ],
+        "classification_report": {
+          "Normal": {
+            "precision": 0.9491740787801779,
+            "recall": 0.9968861209964412,
+            "f1-score": 0.9724452158819701,
+            "support": 2248.0
+          },
+          "Malicious": {
+            "precision": 0.99763991908294,
+            "recall": 0.9610263072426113,
+            "f1-score": 0.9789909015715468,
+            "support": 3079.0
+          },
+          "accuracy": 0.9761591890369814,
+          "macro avg": {
+            "precision": 0.973406998931559,
+            "recall": 0.9789562141195263,
+            "f1-score": 0.9757180587267584,
+            "support": 5327.0
+          },
+          "weighted avg": {
+            "precision": 0.9771872798862797,
+            "recall": 0.9761591890369814,
+            "f1-score": 0.976228614837894,
+            "support": 5327.0
+          }
+        }
+      },
+      "test": {
+        "accuracy": 0.9747,
+        "precision_macro": 0.9718,
+        "recall_macro": 0.9777,
+        "f1_macro": 0.9742,
+        "precision_weighted": 0.9758,
+        "recall_weighted": 0.9747,
+        "f1_weighted": 0.9747,
+        "fpr": 0.0031,
+        "fnr": 0.0416,
+        "roc_auc": 0.9981,
+        "train_time_sec": 0.939,
+        "predict_time_sec": 0.0275,
+        "confusion_matrix": [
+          [
+            2240,
+            7
+          ],
+          [
+            128,
+            2952
+          ]
+        ],
+        "class_names": [
+          "Normal",
+          "Malicious"
+        ],
+        "classification_report": {
+          "Normal": {
+            "precision": 0.9459459459459459,
+            "recall": 0.9968847352024922,
+            "f1-score": 0.9707475622968581,
+            "support": 2247.0
+          },
+          "Malicious": {
+            "precision": 0.9976343359242987,
+            "recall": 0.9584415584415584,
+            "f1-score": 0.977645305514158,
+            "support": 3080.0
+          },
+          "accuracy": 0.9746574056692322,
+          "macro avg": {
+            "precision": 0.9717901409351224,
+            "recall": 0.9776631468220254,
+            "f1-score": 0.974196433905508,
+            "support": 5327.0
+          },
+          "weighted avg": {
+            "precision": 0.9758314802304074,
+            "recall": 0.9746574056692322,
+            "f1-score": 0.9747357449717752,
+            "support": 5327.0
+          }
+        }
+      }
+    },
+    "XGBoost": {
+      "validation": {
+        "accuracy": 0.9882,
+        "precision_macro": 0.9868,
+        "recall_macro": 0.9892,
+        "f1_macro": 0.9879,
+        "precision_weighted": 0.9883,
+        "recall_weighted": 0.9882,
+        "f1_weighted": 0.9882,
+        "fpr": 0.0044,
+        "fnr": 0.0172,
+        "roc_auc": 0.9993,
+        "train_time_sec": 0.566,
+        "predict_time_sec": 0.0051,
+        "confusion_matrix": [
+          [
+            2238,
+            10
+          ],
+          [
+            53,
+            3026
+          ]
+        ],
+        "class_names": [
+          "Normal",
+          "Malicious"
+        ],
+        "classification_report": {
+          "Normal": {
+            "precision": 0.9768659973810563,
+            "recall": 0.9955516014234875,
+            "f1-score": 0.9861202908129544,
+            "support": 2248.0
+          },
+          "Malicious": {
+            "precision": 0.9967061923583662,
+            "recall": 0.9827866190321533,
+            "f1-score": 0.9896974652493867,
+            "support": 3079.0
+          },
+          "accuracy": 0.988173455978975,
+          "macro avg": {
+            "precision": 0.9867860948697112,
+            "recall": 0.9891691102278204,
+            "f1-score": 0.9879088780311706,
+            "support": 5327.0
+          },
+          "weighted avg": {
+            "precision": 0.9883336077311853,
+            "recall": 0.988173455978975,
+            "f1-score": 0.9881878936081065,
+            "support": 5327.0
+          }
+        }
+      },
+      "test": {
+        "accuracy": 0.9882,
+        "precision_macro": 0.9868,
+        "recall_macro": 0.9892,
+        "f1_macro": 0.9879,
+        "precision_weighted": 0.9883,
+        "recall_weighted": 0.9882,
+        "f1_weighted": 0.9882,
+        "fpr": 0.0045,
+        "fnr": 0.0172,
+        "roc_auc": 0.9992,
+        "train_time_sec": 0.566,
+        "predict_time_sec": 0.0028,
+        "confusion_matrix": [
+          [
+            2237,
+            10
+          ],
+          [
+            53,
+            3027
+          ]
+        ],
+        "class_names": [
+          "Normal",
+          "Malicious"
+        ],
+        "classification_report": {
+          "Normal": {
+            "precision": 0.9768558951965065,
+            "recall": 0.995549621717846,
+            "f1-score": 0.9861141723605907,
+            "support": 2247.0
+          },
+          "Malicious": {
+            "precision": 0.9967072769180112,
+            "recall": 0.9827922077922078,
+            "f1-score": 0.9897008337420304,
+            "support": 3080.0
+          },
+          "accuracy": 0.988173455978975,
+          "macro avg": {
+            "precision": 0.9867815860572589,
+            "recall": 0.9891709147550269,
+            "f1-score": 0.9879075030513106,
+            "support": 5327.0
+          },
+          "weighted avg": {
+            "precision": 0.988333698031542,
+            "recall": 0.988173455978975,
+            "f1-score": 0.9881879318978227,
+            "support": 5327.0
+          }
+        }
+      }
+    }
+  },
+  "multiclass_metrics": {
+    "Logistic Regression": {
+      "validation": {
+        "accuracy": 0.4158,
+        "precision_macro": 0.1661,
+        "recall_macro": 0.2547,
+        "f1_macro": 0.1918,
+        "precision_weighted": 0.3215,
+        "recall_weighted": 0.4158,
+        "f1_weighted": 0.3552,
+        "fpr": 0.1264,
+        "fnr": 0.7453,
+        "roc_auc": 0.513,
+        "train_time_sec": 0.17,
+        "predict_time_sec": 0.0007,
+        "confusion_matrix": [
+          [
+            7,
+            6,
+            0,
+            618,
+            0,
+            19
+          ],
+          [
+            4,
+            337,
+            0,
+            82,
+            0,
+            299
+          ],
+          [
+            5,
+            89,
+            0,
+            37,
+            56,
+            112
+          ],
+          [
+            198,
+            62,
+            0,
+            1820,
+            8,
+            160
+          ],
+          [
+            2,
+            1175,
+            2,
+            17,
+            1,
+            3
+          ],
+          [
+            17,
+            11,
+            0,
+            128,
+            2,
+            50
+          ]
+        ],
+        "class_names": [
+          "DDoS",
+          "DoS",
+          "MQTT",
+          "Normal",
+          "Recon",
+          "Spoofing"
+        ],
+        "classification_report": {
+          "DDoS": {
+            "precision": 0.030042918454935622,
+            "recall": 0.010769230769230769,
+            "f1-score": 0.015855039637599093,
+            "support": 650.0
+          },
+          "DoS": {
+            "precision": 0.2005952380952381,
+            "recall": 0.4667590027700831,
+            "f1-score": 0.28059950041631976,
+            "support": 722.0
+          },
+          "MQTT": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 299.0
+          },
+          "Normal": {
+            "precision": 0.6735751295336787,
+            "recall": 0.8096085409252669,
+            "f1-score": 0.7353535353535353,
+            "support": 2248.0
+          },
+          "Recon": {
+            "precision": 0.014925373134328358,
+            "recall": 0.0008333333333333334,
+            "f1-score": 0.0015785319652722968,
+            "support": 1200.0
+          },
+          "Spoofing": {
+            "precision": 0.07776049766718507,
+            "recall": 0.2403846153846154,
+            "f1-score": 0.11750881316098707,
+            "support": 208.0
+          },
+          "accuracy": 0.41580626994556036,
+          "macro avg": {
+            "precision": 0.1661498594808943,
+            "recall": 0.2547257871970882,
+            "f1-score": 0.1918159034222856,
+            "support": 5327.0
+          },
+          "weighted avg": {
+            "precision": 0.3215016296917868,
+            "recall": 0.41580626994556036,
+            "f1-score": 0.3552298543336928,
+            "support": 5327.0
+          }
+        }
+      },
+      "test": {
+        "accuracy": 0.4276,
+        "precision_macro": 0.1689,
+        "recall_macro": 0.2654,
+        "f1_macro": 0.198,
+        "precision_weighted": 0.321,
+        "recall_weighted": 0.4276,
+        "f1_weighted": 0.361,
+        "fpr": 0.1246,
+        "fnr": 0.7346,
+        "roc_auc": 0.5133,
+        "train_time_sec": 0.17,
+        "predict_time_sec": 0.0004,
+        "confusion_matrix": [
+          [
+            8,
+            0,
+            0,
+            621,
+            1,
+            20
+          ],
+          [
+            5,
+            338,
+            0,
+            88,
+            2,
+            290
+          ],
+          [
+            2,
+            81,
+            0,
+            48,
+            56,
+            112
+          ],
+          [
+            157,
+            57,
+            0,
+            1874,
+            9,
+            150
+          ],
+          [
+            1,
+            1158,
+            9,
+            27,
+            0,
+            5
+          ],
+          [
+            17,
+            11,
+            0,
+            121,
+            1,
+            58
+          ]
+        ],
+        "class_names": [
+          "DDoS",
+          "DoS",
+          "MQTT",
+          "Normal",
+          "Recon",
+          "Spoofing"
+        ],
+        "classification_report": {
+          "DDoS": {
+            "precision": 0.042105263157894736,
+            "recall": 0.012307692307692308,
+            "f1-score": 0.01904761904761905,
+            "support": 650.0
+          },
+          "DoS": {
+            "precision": 0.20547112462006079,
+            "recall": 0.46749654218533887,
+            "f1-score": 0.28547297297297297,
+            "support": 723.0
+          },
+          "MQTT": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 299.0
+          },
+          "Normal": {
+            "precision": 0.6743432889528608,
+            "recall": 0.8340008900756565,
+            "f1-score": 0.7457222443294866,
+            "support": 2247.0
+          },
+          "Recon": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 1200.0
+          },
+          "Spoofing": {
+            "precision": 0.09133858267716535,
+            "recall": 0.27884615384615385,
+            "f1-score": 0.1376037959667853,
+            "support": 208.0
+          },
+          "accuracy": 0.4276328139665853,
+          "macro avg": {
+            "precision": 0.16887637656799695,
+            "recall": 0.2654418797358069,
+            "f1-score": 0.1979744387194773,
+            "support": 5327.0
+          },
+          "weighted avg": {
+            "precision": 0.32103845309308504,
+            "recall": 0.4276328139665853,
+            "f1-score": 0.360998194933332,
+            "support": 5327.0
+          }
+        }
+      }
+    },
+    "Decision Tree": {
+      "validation": {
+        "accuracy": 0.9322,
+        "precision_macro": 0.8638,
+        "recall_macro": 0.9135,
+        "f1_macro": 0.8802,
+        "precision_weighted": 0.9468,
+        "recall_weighted": 0.9322,
+        "f1_weighted": 0.9372,
+        "fpr": 0.0132,
+        "fnr": 0.0865,
+        "roc_auc": 0.9741,
+        "train_time_sec": 0.376,
+        "predict_time_sec": 0.0009,
+        "confusion_matrix": [
+          [
+            613,
+            0,
+            0,
+            9,
+            1,
+            27
+          ],
+          [
+            3,
+            657,
+            54,
+            2,
+            1,
+            5
+          ],
+          [
+            0,
+            23,
+            262,
+            11,
+            0,
+            3
+          ],
+          [
+            12,
+            8,
+            7,
+            2074,
+            3,
+            144
+          ],
+          [
+            0,
+            2,
+            0,
+            7,
+            1185,
+            6
+          ],
+          [
+            7,
+            0,
+            1,
+            25,
+            0,
+            175
+          ]
+        ],
+        "class_names": [
+          "DDoS",
+          "DoS",
+          "MQTT",
+          "Normal",
+          "Recon",
+          "Spoofing"
+        ],
+        "classification_report": {
+          "DDoS": {
+            "precision": 0.9653543307086614,
+            "recall": 0.943076923076923,
+            "f1-score": 0.9540856031128405,
+            "support": 650.0
+          },
+          "DoS": {
+            "precision": 0.9521739130434783,
+            "recall": 0.909972299168975,
+            "f1-score": 0.9305949008498584,
+            "support": 722.0
+          },
+          "MQTT": {
+            "precision": 0.808641975308642,
+            "recall": 0.8762541806020067,
+            "f1-score": 0.841091492776886,
+            "support": 299.0
+          },
+          "Normal": {
+            "precision": 0.974624060150376,
+            "recall": 0.9225978647686833,
+            "f1-score": 0.9478976234003657,
+            "support": 2248.0
+          },
+          "Recon": {
+            "precision": 0.9957983193277311,
+            "recall": 0.9875,
+            "f1-score": 0.9916317991631799,
+            "support": 1200.0
+          },
+          "Spoofing": {
+            "precision": 0.4861111111111111,
+            "recall": 0.8413461538461539,
+            "f1-score": 0.6161971830985915,
+            "support": 208.0
+          },
+          "accuracy": 0.9322320255303173,
+          "macro avg": {
+            "precision": 0.8637839516083332,
+            "recall": 0.9134579035771236,
+            "f1-score": 0.8802497670669537,
+            "support": 5327.0
+          },
+          "weighted avg": {
+            "precision": 0.9468289491867353,
+            "recall": 0.9322320255303173,
+            "f1-score": 0.9372127928029994,
+            "support": 5327.0
+          }
+        }
+      },
+      "test": {
+        "accuracy": 0.93,
+        "precision_macro": 0.8629,
+        "recall_macro": 0.917,
+        "f1_macro": 0.8795,
+        "precision_weighted": 0.9468,
+        "recall_weighted": 0.93,
+        "f1_weighted": 0.9354,
+        "fpr": 0.0137,
+        "fnr": 0.083,
+        "roc_auc": 0.9716,
+        "train_time_sec": 0.376,
+        "predict_time_sec": 0.0008,
+        "confusion_matrix": [
+          [
+            603,
+            2,
+            1,
+            16,
+            1,
+            27
+          ],
+          [
+            8,
+            641,
+            58,
+            11,
+            0,
+            5
+          ],
+          [
+            1,
+            18,
+            269,
+            9,
+            0,
+            2
+          ],
+          [
+            9,
+            2,
+            8,
+            2077,
+            0,
+            151
+          ],
+          [
+            0,
+            0,
+            0,
+            9,
+            1181,
+            10
+          ],
+          [
+            6,
+            1,
+            2,
+            16,
+            0,
+            183
+          ]
+        ],
+        "class_names": [
+          "DDoS",
+          "DoS",
+          "MQTT",
+          "Normal",
+          "Recon",
+          "Spoofing"
+        ],
+        "classification_report": {
+          "DDoS": {
+            "precision": 0.9617224880382775,
+            "recall": 0.9276923076923077,
+            "f1-score": 0.9444009397024276,
+            "support": 650.0
+          },
+          "DoS": {
+            "precision": 0.9653614457831325,
+            "recall": 0.8865836791147994,
+            "f1-score": 0.9242970439798125,
+            "support": 723.0
+          },
+          "MQTT": {
+            "precision": 0.7958579881656804,
+            "recall": 0.8996655518394648,
+            "f1-score": 0.8445839874411303,
+            "support": 299.0
+          },
+          "Normal": {
+            "precision": 0.9714686623012161,
+            "recall": 0.9243435692033823,
+            "f1-score": 0.9473204104903079,
+            "support": 2247.0
+          },
+          "Recon": {
+            "precision": 0.9991539763113367,
+            "recall": 0.9841666666666666,
+            "f1-score": 0.9916036943744753,
+            "support": 1200.0
+          },
+          "Spoofing": {
+            "precision": 0.48412698412698413,
+            "recall": 0.8798076923076923,
+            "f1-score": 0.6245733788395904,
+            "support": 208.0
+          },
+          "accuracy": 0.9299793504786934,
+          "macro avg": {
+            "precision": 0.8629485907877713,
+            "recall": 0.9170432444707189,
+            "f1-score": 0.8794632424712908,
+            "support": 5327.0
+          },
+          "weighted avg": {
+            "precision": 0.9468013421157261,
+            "recall": 0.9299793504786934,
+            "f1-score": 0.9354463383271275,
+            "support": 5327.0
+          }
+        }
+      }
+    },
+    "Random Forest": {
+      "validation": {
+        "accuracy": 0.9604,
+        "precision_macro": 0.9157,
+        "recall_macro": 0.9277,
+        "f1_macro": 0.9208,
+        "precision_weighted": 0.9624,
+        "recall_weighted": 0.9604,
+        "f1_weighted": 0.9611,
+        "fpr": 0.0084,
+        "fnr": 0.0723,
+        "roc_auc": 0.9958,
+        "train_time_sec": 0.88,
+        "predict_time_sec": 0.0366,
+        "confusion_matrix": [
+          [
+            618,
+            0,
+            1,
+            15,
+            0,
+            16
+          ],
+          [
+            1,
+            669,
+            44,
+            5,
+            0,
+            3
+          ],
+          [
+            0,
+            22,
+            264,
+            7,
+            0,
+            6
+          ],
+          [
+            1,
+            2,
+            1,
+            2204,
+            0,
+            40
+          ],
+          [
+            0,
+            0,
+            0,
+            9,
+            1187,
+            4
+          ],
+          [
+            4,
+            0,
+            0,
+            30,
+            0,
+            174
+          ]
+        ],
+        "class_names": [
+          "DDoS",
+          "DoS",
+          "MQTT",
+          "Normal",
+          "Recon",
+          "Spoofing"
+        ],
+        "classification_report": {
+          "DDoS": {
+            "precision": 0.9903846153846154,
+            "recall": 0.9507692307692308,
+            "f1-score": 0.9701726844583988,
+            "support": 650.0
+          },
+          "DoS": {
+            "precision": 0.9653679653679653,
+            "recall": 0.9265927977839336,
+            "f1-score": 0.945583038869258,
+            "support": 722.0
+          },
+          "MQTT": {
+            "precision": 0.8516129032258064,
+            "recall": 0.882943143812709,
+            "f1-score": 0.8669950738916257,
+            "support": 299.0
+          },
+          "Normal": {
+            "precision": 0.9709251101321585,
+            "recall": 0.9804270462633452,
+            "f1-score": 0.9756529437804338,
+            "support": 2248.0
+          },
+          "Recon": {
+            "precision": 1.0,
+            "recall": 0.9891666666666666,
+            "f1-score": 0.9945538332635107,
+            "support": 1200.0
+          },
+          "Spoofing": {
+            "precision": 0.7160493827160493,
+            "recall": 0.8365384615384616,
+            "f1-score": 0.7716186252771619,
+            "support": 208.0
+          },
+          "accuracy": 0.9603904636756148,
+          "macro avg": {
+            "precision": 0.9157233294710991,
+            "recall": 0.9277395578057245,
+            "f1-score": 0.9207626999233981,
+            "support": 5327.0
+          },
+          "weighted avg": {
+            "precision": 0.9624471275093333,
+            "recall": 0.9603904636756148,
+            "f1-score": 0.9611007729768042,
+            "support": 5327.0
+          }
+        }
+      },
+      "test": {
+        "accuracy": 0.9551,
+        "precision_macro": 0.9042,
+        "recall_macro": 0.9334,
+        "f1_macro": 0.9156,
+        "precision_weighted": 0.9598,
+        "recall_weighted": 0.9551,
+        "f1_weighted": 0.9565,
+        "fpr": 0.0092,
+        "fnr": 0.0666,
+        "roc_auc": 0.9954,
+        "train_time_sec": 0.88,
+        "predict_time_sec": 0.0261,
+        "confusion_matrix": [
+          [
+            607,
+            3,
+            3,
+            15,
+            0,
+            22
+          ],
+          [
+            3,
+            649,
+            55,
+            12,
+            0,
+            4
+          ],
+          [
+            0,
+            16,
+            272,
+            7,
+            0,
+            4
+          ],
+          [
+            4,
+            1,
+            3,
+            2191,
+            0,
+            48
+          ],
+          [
+            1,
+            0,
+            0,
+            8,
+            1182,
+            9
+          ],
+          [
+            2,
+            1,
+            0,
+            18,
+            0,
+            187
+          ]
+        ],
+        "class_names": [
+          "DDoS",
+          "DoS",
+          "MQTT",
+          "Normal",
+          "Recon",
+          "Spoofing"
+        ],
+        "classification_report": {
+          "DDoS": {
+            "precision": 0.9837925445705025,
+            "recall": 0.9338461538461539,
+            "f1-score": 0.9581689029202841,
+            "support": 650.0
+          },
+          "DoS": {
+            "precision": 0.9686567164179104,
+            "recall": 0.8976486860304288,
+            "f1-score": 0.9318018664752333,
+            "support": 723.0
+          },
+          "MQTT": {
+            "precision": 0.8168168168168168,
+            "recall": 0.9096989966555183,
+            "f1-score": 0.8607594936708861,
+            "support": 299.0
+          },
+          "Normal": {
+            "precision": 0.9733451799200356,
+            "recall": 0.9750778816199377,
+            "f1-score": 0.974210760337928,
+            "support": 2247.0
+          },
+          "Recon": {
+            "precision": 1.0,
+            "recall": 0.985,
+            "f1-score": 0.9924433249370277,
+            "support": 1200.0
+          },
+          "Spoofing": {
+            "precision": 0.6824817518248175,
+            "recall": 0.8990384615384616,
+            "f1-score": 0.7759336099585062,
+            "support": 208.0
+          },
+          "accuracy": 0.9551342218884926,
+          "macro avg": {
+            "precision": 0.9041821682583472,
+            "recall": 0.9333850299484167,
+            "f1-score": 0.9155529930499776,
+            "support": 5327.0
+          },
+          "weighted avg": {
+            "precision": 0.9598451308107916,
+            "recall": 0.9551342218884926,
+            "f1-score": 0.956494722027877,
+            "support": 5327.0
+          }
+        }
+      }
+    },
+    "XGBoost": {
+      "validation": {
+        "accuracy": 0.9709,
+        "precision_macro": 0.9461,
+        "recall_macro": 0.934,
+        "f1_macro": 0.9399,
+        "precision_weighted": 0.9708,
+        "recall_weighted": 0.9709,
+        "f1_weighted": 0.9707,
+        "fpr": 0.0064,
+        "fnr": 0.066,
+        "roc_auc": 0.9977,
+        "train_time_sec": 3.66,
+        "predict_time_sec": 0.0169,
+        "confusion_matrix": [
+          [
+            622,
+            0,
+            2,
+            10,
+            0,
+            16
+          ],
+          [
+            0,
+            687,
+            27,
+            4,
+            1,
+            3
+          ],
+          [
+            0,
+            32,
+            255,
+            10,
+            0,
+            2
+          ],
+          [
+            1,
+            0,
+            0,
+            2243,
+            0,
+            4
+          ],
+          [
+            0,
+            0,
+            0,
+            9,
+            1187,
+            4
+          ],
+          [
+            6,
+            0,
+            0,
+            24,
+            0,
+            178
+          ]
+        ],
+        "class_names": [
+          "DDoS",
+          "DoS",
+          "MQTT",
+          "Normal",
+          "Recon",
+          "Spoofing"
+        ],
+        "classification_report": {
+          "DDoS": {
+            "precision": 0.9888712241653418,
+            "recall": 0.9569230769230769,
+            "f1-score": 0.9726348709929633,
+            "support": 650.0
+          },
+          "DoS": {
+            "precision": 0.9554937413073713,
+            "recall": 0.9515235457063712,
+            "f1-score": 0.9535045107564192,
+            "support": 722.0
+          },
+          "MQTT": {
+            "precision": 0.897887323943662,
+            "recall": 0.8528428093645485,
+            "f1-score": 0.8747855917667239,
+            "support": 299.0
+          },
+          "Normal": {
+            "precision": 0.9752173913043478,
+            "recall": 0.9977758007117438,
+            "f1-score": 0.98636763412489,
+            "support": 2248.0
+          },
+          "Recon": {
+            "precision": 0.9991582491582491,
+            "recall": 0.9891666666666666,
+            "f1-score": 0.9941373534338358,
+            "support": 1200.0
+          },
+          "Spoofing": {
+            "precision": 0.8599033816425121,
+            "recall": 0.8557692307692307,
+            "f1-score": 0.8578313253012049,
+            "support": 208.0
+          },
+          "accuracy": 0.9709029472498593,
+          "macro avg": {
+            "precision": 0.9460885519202474,
+            "recall": 0.9340001883569397,
+            "f1-score": 0.9398768810626726,
+            "support": 5327.0
+          },
+          "weighted avg": {
+            "precision": 0.9707601998900439,
+            "recall": 0.9709029472498593,
+            "f1-score": 0.9707062129051658,
+            "support": 5327.0
+          }
+        }
+      },
+      "test": {
+        "accuracy": 0.9664,
+        "precision_macro": 0.9371,
+        "recall_macro": 0.9348,
+        "f1_macro": 0.9357,
+        "precision_weighted": 0.9667,
+        "recall_weighted": 0.9664,
+        "f1_weighted": 0.9664,
+        "fpr": 0.0073,
+        "fnr": 0.0652,
+        "roc_auc": 0.9977,
+        "train_time_sec": 3.66,
+        "predict_time_sec": 0.0131,
+        "confusion_matrix": [
+          [
+            611,
+            3,
+            1,
+            16,
+            0,
+            19
+          ],
+          [
+            2,
+            672,
+            35,
+            11,
+            0,
+            3
+          ],
+          [
+            0,
+            29,
+            257,
+            12,
+            0,
+            1
+          ],
+          [
+            3,
+            0,
+            0,
+            2240,
+            0,
+            4
+          ],
+          [
+            1,
+            0,
+            0,
+            9,
+            1181,
+            9
+          ],
+          [
+            6,
+            1,
+            0,
+            14,
+            0,
+            187
+          ]
+        ],
+        "class_names": [
+          "DDoS",
+          "DoS",
+          "MQTT",
+          "Normal",
+          "Recon",
+          "Spoofing"
+        ],
+        "classification_report": {
+          "DDoS": {
+            "precision": 0.9807383627608347,
+            "recall": 0.94,
+            "f1-score": 0.959937156323645,
+            "support": 650.0
+          },
+          "DoS": {
+            "precision": 0.9531914893617022,
+            "recall": 0.9294605809128631,
+            "f1-score": 0.9411764705882353,
+            "support": 723.0
+          },
+          "MQTT": {
+            "precision": 0.8771331058020477,
+            "recall": 0.8595317725752508,
+            "f1-score": 0.8682432432432432,
+            "support": 299.0
+          },
+          "Normal": {
+            "precision": 0.9730668983492615,
+            "recall": 0.9968847352024922,
+            "f1-score": 0.984831831171686,
+            "support": 2247.0
+          },
+          "Recon": {
+            "precision": 1.0,
+            "recall": 0.9841666666666666,
+            "f1-score": 0.9920201595968081,
+            "support": 1200.0
+          },
+          "Spoofing": {
+            "precision": 0.8385650224215246,
+            "recall": 0.8990384615384616,
+            "f1-score": 0.8677494199535963,
+            "support": 208.0
+          },
+          "accuracy": 0.9663975971466116,
+          "macro avg": {
+            "precision": 0.9371158131158953,
+            "recall": 0.934847036149289,
+            "f1-score": 0.9356597134795356,
+            "support": 5327.0
+          },
+          "weighted avg": {
+            "precision": 0.9667360665463364,
+            "recall": 0.9663975971466116,
+            "f1-score": 0.9663727548497633,
+            "support": 5327.0
+          }
+        }
+      }
+    }
+  },
+  "selected_features": [
+    "Bwd IAT Min",
+    "Bwd Packet Length Mean",
+    "Flow Duration",
+    "Bwd Packet Length Max",
+    "Bwd Packets/s",
+    "SYN Flag Count",
+    "Flow Packets/s",
+    "Flow Bytes/s",
+    "Flow IAT Max",
+    "Dst Port",
+    "Subflow Bwd Packets",
+    "Fwd Seg Size Min",
+    "Subflow Fwd Bytes",
+    "Fwd Header Length",
+    "Src Port",
+    "Packet Length Min",
+    "PSH Flag Count",
+    "Total Bwd packets",
+    "Total Length of Bwd Packet",
+    "Flow IAT Mean",
+    "Packet Length Mean",
+    "FWD Init Win Bytes",
+    "Total Length of Fwd Packet",
+    "Fwd Packet Length Max",
+    "Total Fwd Packet",
+    "RST Flag Count",
+    "Bwd Init Win Bytes",
+    "Fwd IAT Min",
+    "Subflow Fwd Packets",
+    "Active Max",
+    "Fwd Packet Length Std",
+    "Packet Length Max",
+    "Active Mean",
+    "Flow IAT Std",
+    "Fwd Packet Length Mean",
+    "Flow IAT Min",
+    "Packet Length Std",
+    "Fwd Packet Length Min",
+    "Packet Length Variance",
+    "Idle Std"
+  ],
+  "preprocessing_summary": {
+    "total_rows_before_dedup": 35530,
+    "total_rows_after_dedup": 35513,
+    "duplicates_removed": 17,
+    "train_rows": 24859,
+    "val_rows": 5327,
+    "test_rows": 5327,
+    "numeric_features": 79,
+    "categorical_features": 0,
+    "selected_features": [
+      "Bwd IAT Min",
+      "Bwd Packet Length Mean",
+      "Flow Duration",
+      "Bwd Packet Length Max",
+      "Bwd Packets/s",
+      "SYN Flag Count",
+      "Flow Packets/s",
+      "Flow Bytes/s",
+      "Flow IAT Max",
+      "Dst Port",
+      "Subflow Bwd Packets",
+      "Fwd Seg Size Min",
+      "Subflow Fwd Bytes",
+      "Fwd Header Length",
+      "Src Port",
+      "Packet Length Min",
+      "PSH Flag Count",
+      "Total Bwd packets",
+      "Total Length of Bwd Packet",
+      "Flow IAT Mean",
+      "Packet Length Mean",
+      "FWD Init Win Bytes",
+      "Total Length of Fwd Packet",
+      "Fwd Packet Length Max",
+      "Total Fwd Packet",
+      "RST Flag Count",
+      "Bwd Init Win Bytes",
+      "Fwd IAT Min",
+      "Subflow Fwd Packets",
+      "Active Max",
+      "Fwd Packet Length Std",
+      "Packet Length Max",
+      "Active Mean",
+      "Flow IAT Std",
+      "Fwd Packet Length Mean",
+      "Flow IAT Min",
+      "Packet Length Std",
+      "Fwd Packet Length Min",
+      "Packet Length Variance",
+      "Idle Std"
+    ],
+    "class_names_multiclass": [
+      "DDoS",
+      "DoS",
+      "MQTT",
+      "Normal",
+      "Recon",
+      "Spoofing"
+    ],
+    "imbalance_strategy": "class_weight='balanced' / scale_pos_weight (training fold only)"
+  },
+  "calibrated_probabilities": true
+}

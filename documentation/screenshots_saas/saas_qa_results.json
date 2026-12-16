@@ -1,0 +1,66 @@
+{
+  "url": "http://127.0.0.1:8000",
+  "console_errors": [],
+  "page_errors": [],
+  "failed_requests": [
+    "http://127.0.0.1:8000/api/replay/stream: net::ERR_ABORTED"
+  ],
+  "pages": {
+    "Landing": {
+      "has_title": true,
+      "horizontal_overflow": false
+    },
+    "Pricing": {
+      "has_simulated_disclaimer": true,
+      "has_all_plans": true
+    },
+    "Overview": {
+      "has_35530": true,
+      "has_xgboost": true,
+      "echarts_canvases": 3,
+      "horizontal_overflow": false
+    },
+    "Dataset Replay": {
+      "has_banner": true,
+      "has_history": true,
+      "echarts_canvases": 3
+    },
+    "Threat Prediction": {
+      "has_200_flows": true
+    },
+    "Models & Eval": {
+      "has_xgboost": true,
+      "echarts_canvases": 4
+    },
+    "Explainable AI": {
+      "has_global": true,
+      "echarts_canvases": 2
+    },
+    "Security Reports": {
+      "pdf_downloaded": true
+    },
+    "Users & Audit": {
+      "analyst_created": true
+    },
+    "Light Theme": {
+      "light_class_applied": true
+    },
+    "SPA Refresh": {
+      "stayed_authenticated": true
+    },
+    "Analyst RBAC": {
+      "has_replay": true,
+      "admin_links_hidden": true
+    }
+  },
+  "responsive_checks": {
+    "tablet": {
+      "viewport": "768x1024",
+      "horizontal_overflow": false
+    },
+    "mobile": {
+      "viewport": "390x844",
+      "horizontal_overflow": false
+    }
+  }
+}
