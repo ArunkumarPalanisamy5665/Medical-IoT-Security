@@ -23,14 +23,14 @@
     "Dataset Replay": {
       "has_banner": true,
       "has_history": true,
-      "echarts_canvases": 4
+      "echarts_canvases": 3
     },
     "Threat Prediction": {
-      "has_200_flows": true
+      "has_200_flows": false
     },
     "Models & Eval": {
       "has_xgboost": true,
-      "echarts_canvases": 4
+      "echarts_canvases": 0
     },
     "Explainable AI": {
       "has_global": true,
@@ -38,6 +38,20 @@
     },
     "Security Reports": {
       "pdf_downloaded": true
+    },
+    "Academic Mode": {
+      "normal_replayed": true,
+      "ddos_detected": true,
+      "shap_drivers_shown": true
+    },
+    "Virtual Hospital": {
+      "has_virtual_disclaimer": true,
+      "has_7_devices": true,
+      "echarts_canvases": 1
+    },
+    "Alerts & Incidents": {
+      "incident_created_and_updated": true,
+      "has_admin_disclaimer": true
     },
     "Users & Audit": {
       "analyst_created": true

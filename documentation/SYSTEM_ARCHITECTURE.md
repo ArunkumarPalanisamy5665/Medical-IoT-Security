@@ -110,4 +110,21 @@ erDiagram
 ## 6. Recorded Dataset Replay & Caching Architecture (`P0` & `P1`)
 
 - **Thread-Safe In-Memory Caching (`src/prediction.py`):** `get_cached_bundle()`, `get_cached_eval_summary()`, and `get_cached_model()` cache `.joblib` artifacts keyed by resolved path and `mtime_ns` under `threading.RLock()`. Retraining (`train_and_evaluate_all`) and re-preprocessing (`save_preprocessing_bundle`) call `clear_inference_cache()` automatically.
-- **Recorded Dataset Replay (`src/replay_engine.py`, `views/dataset_replay.py`):** Reconstructs the 15% held-out `CICIoMT2024` test split (`5,327` unseen flows), strips ground-truth labels prior to calling `predict_records(..., use_cache=True)`, and streams predictions via `@st.fragment(run_every=...)` with Start/Pause/Resume/Stop/Reset controls.
+- **Recorded Dataset Replay (`src/replay_engine.py`, `views/dataset_replay.py`):** Reconstructs the 15% held-out `CICIoMT2024` test split (`5,327` unseen flows), strips ground-truth labels prior to calling `predict_records(..., use_cache=True)`, and streams predictions via SSE (`/api/replay/stream`) with `Event_ID` deduplication.
+
+---
+
+## 7. Alerts, Incident Lifecycle & Use Case Diagram
+
+```mermaid
+flowchart TD
+    U1["Admin"] --> UC1["Manage Users, Datasets, Models & Plans"]
+    U2["Security Analyst"] --> UC2["Academic Mode & Virtual Hospital Demo"]
+    U2 --> UC3["SSE Replay & Threat Hunt"]
+    U1 --> UC3
+    UC3 -->|Malicious Flow| AL["Persistent SQLite Alert"]
+    AL --> INC["Create Incident (Detected)"]
+    INC --> ACK["Acknowledged"]
+    ACK --> INV["Investigating (Notes + SHAP)"]
+    INV --> RES["Resolved (Administrative Status)"]
+```

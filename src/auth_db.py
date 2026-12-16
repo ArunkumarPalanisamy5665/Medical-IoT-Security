@@ -72,6 +72,53 @@ CREATE TABLE IF NOT EXISTS quota_idempotency (
     idempotency_key TEXT PRIMARY KEY,
     created_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS alerts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    event_id TEXT UNIQUE NOT NULL,
+    created_at TEXT NOT NULL,
+    source TEXT NOT NULL,
+    predicted_category TEXT NOT NULL,
+    actual_category TEXT,
+    confidence REAL NOT NULL,
+    anomaly_score REAL NOT NULL,
+    risk_score REAL NOT NULL,
+    severity TEXT NOT NULL,
+    latency_ms REAL NOT NULL,
+    model_version TEXT NOT NULL,
+    flow_metadata_json TEXT NOT NULL,
+    recommendations_json TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS incidents (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    alert_id INTEGER,
+    title TEXT NOT NULL,
+    severity TEXT NOT NULL,
+    status TEXT NOT NULL CHECK(status IN ('Detected', 'Acknowledged', 'Investigating', 'Resolved')),
+    assigned_to TEXT,
+    notes TEXT,
+    shap_evidence_json TEXT,
+    recommendations_json TEXT,
+    created_by TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    FOREIGN KEY (alert_id) REFERENCES alerts(id) ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS incident_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    incident_id INTEGER NOT NULL,
+    changed_by TEXT NOT NULL,
+    from_status TEXT,
+    to_status TEXT NOT NULL,
+    note TEXT,
+    changed_at TEXT NOT NULL,
+    FOREIGN KEY (incident_id) REFERENCES incidents(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_alerts_created_at ON alerts(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_incidents_status ON incidents(status);
 """
 
 

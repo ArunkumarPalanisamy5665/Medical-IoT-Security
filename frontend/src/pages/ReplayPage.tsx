@@ -248,7 +248,7 @@ export function ReplayPage() {
     ],
   };
 
-  const shapContribs = (shapData?.explanation?.contributions || []).slice(0, 8).reverse();
+  const shapContribs = (shapData?.explanation?.top_factors || []).slice(0, 8).reverse();
   const shapOption: EChartsOption = {
     tooltip: { trigger: "axis", backgroundColor: ct.tooltipBg, borderColor: ct.tooltipBorder, textStyle: { color: ct.titleColor } },
     grid: { left: 155, right: 20, top: 12, bottom: 24 },

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import time
+import uuid
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -33,6 +34,7 @@ class ReplaySessionState:
     """Session-isolated state for Recorded Dataset Replay Simulation."""
 
     status: str = "idle"  # idle | running | paused | stopped
+    run_id: str = field(default_factory=lambda: uuid.uuid4().hex[:8])
     scenario: str = "Mixed Held-Out Stream"
     cursor: int = 0
     total_records: int = 0
@@ -154,6 +156,7 @@ def reset_replay(
     scenario: Optional[str] = None,
 ) -> ReplaySessionState:
     state.status = "idle"
+    state.run_id = uuid.uuid4().hex[:8]
     if scenario is not None:
         state.scenario = scenario
     state.cursor = 0
@@ -227,8 +230,20 @@ def step_replay(
             state.incorrect_category += 1
 
         step_num = start_idx + offset + 1
+        row_raw_feats = X_input.iloc[offset]
+        flow_meta = {
+            "dst_port": int(row_raw_feats.get("Dst Port", 0)) if pd.notna(row_raw_feats.get("Dst Port", 0)) else 0,
+            "protocol": int(row_raw_feats.get("Protocol", 0)) if pd.notna(row_raw_feats.get("Protocol", 0)) else 0,
+            "flow_duration": float(row_raw_feats.get("Flow Duration", 0.0)) if pd.notna(row_raw_feats.get("Flow Duration", 0.0)) else 0.0,
+            "total_packets": int(row_raw_feats.get("Total Fwd Packet", 0)) if pd.notna(row_raw_feats.get("Total Fwd Packet", 0)) else 0,
+        }
+        event_id = f"replay-{state.run_id}-step-{step_num}"
+        model_ver = f"{binary_model_name or 'XGBoost'}+{multiclass_model_name or 'XGBoost'}"
+        anom_est = round(min(1.0, float(pred_row["Risk_Score"]) / 100.0), 4)
+
         state.history.append(
             {
+                "Event_ID": event_id,
                 "Step": step_num,
                 "Timestamp": now_str,
                 "Actual_Binary": actual_bin,
@@ -238,13 +253,16 @@ def step_replay(
                 "Predicted_Category": pred_cat,
                 "Category_Match": cat_ok,
                 "Confidence_Pct": float(pred_row["Confidence_Pct"]),
+                "Anomaly_Score": anom_est,
                 "Risk_Score": float(pred_row["Risk_Score"]),
                 "Risk_Level": str(pred_row["Risk_Level"]),
                 "Top_Recommendation": str(pred_row["Top_Recommendation"]),
                 "Latency_Ms": per_row_ms,
+                "Model_Version": model_ver,
+                "Flow_Meta": flow_meta,
             }
         )
-        state.input_rows.append(X_input.iloc[offset].to_dict())
+        state.input_rows.append(row_raw_feats.to_dict())
 
     state.cursor = end_idx
     if state.cursor >= len(stream_df):

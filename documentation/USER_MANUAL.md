@@ -27,3 +27,17 @@
 4. **Malicious Traffic Replay:** Switch to `DDoS` or `Mixed Held-Out Stream`, click **▶ Start**, and observe live threat detections, accuracy counters, and Risk Score spikes.
 5. **Risk Assessment & SHAP Explanation:** Select any replayed step and click **Compute SHAP Explanation for Selected Step** to inspect top driving flow features and defensive recommendations.
 6. **Security Report:** Download the replay CSV/PDF report or open **Security Reports** to export the full assessment.
+
+## Complete 19-Step College Demonstration Guide
+1. Start the application (`./start.sh`) and open `http://localhost:8000`.
+2. Complete First-Run Initial Admin Setup or Sign In at `/login`.
+3. Switch to **Academic Mode** in the top bar (`/app/academic`).
+4. Open **Virtual Hospital Network** (`/app/hospital`) to inspect the 7 illustrative virtual medical devices.
+5. Return to **Academic Demo** and click **Run Recorded Normal Traffic** to verify Low-risk Normal predictions.
+6. Click **Run Recorded DDoS Attack** to verify actual ML-generated malicious detections, risk scores, and severities.
+7. Click **Explain Latest Replayed Flow** to review SHAP feature attributions.
+8. Switch to **Enterprise Mode** → **Alerts & Incidents** (`/app/incidents`) to verify automatic SQLite alert creation.
+9. Select an alert, click **Create Incident**, and transition status (`Detected → Acknowledged → Investigating → Resolved`).
+10. Open **Reports** (`/app/reports`) and download the PDF Security Report.
+11. Open **Settings & Plan** (`/app/settings`) to verify simulated subscription quotas and usage metering.
+12. Open **Users & Audit** (`/app/users`) to verify Admin-only user management and audit logs, then **Sign Out** to verify session protection.

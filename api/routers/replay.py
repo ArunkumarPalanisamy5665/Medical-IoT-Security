@@ -21,6 +21,7 @@ from api.state import (
 from config.settings import AUTH_DB_PATH, DATASET_PROFILE_FILENAME, MODELS_DIR, REPORTS_DIR
 from src.auth_service import authorize
 from src.billing_service import QuotaExceededError, consume_quota
+from src.incident_service import record_alert_from_prediction
 from src.explainable_ai import explain_single_record, load_shap_summary
 from src.prediction import (
     get_cached_bundle,
@@ -203,6 +204,24 @@ async def stream_replay_events(
                 models_dir=MODELS_DIR,
             )
             if processed > 0:
+                # Auto-persist malicious detections as idempotent threat alerts
+                for rec in state.history[-processed:]:
+                    if rec["Predicted_Binary"] == "Malicious":
+                        record_alert_from_prediction(
+                            event_id=rec["Event_ID"],
+                            source="replay",
+                            predicted_category=rec["Predicted_Category"],
+                            actual_category=rec["Actual_Category"],
+                            confidence=rec["Confidence_Pct"],
+                            anomaly_score=rec.get("Anomaly_Score", 0.0),
+                            risk_score=rec["Risk_Score"],
+                            severity=rec["Risk_Level"],
+                            latency_ms=rec["Latency_Ms"],
+                            model_version=rec.get("Model_Version", "XGBoost"),
+                            flow_metadata=rec.get("Flow_Meta", {}),
+                            recommendations=[rec["Top_Recommendation"]] if rec.get("Top_Recommendation") else [],
+                            db_path=AUTH_DB_PATH,
+                        )
                 try:
                     consume_quota(flows=processed, db_path=AUTH_DB_PATH)
                 except QuotaExceededError as exc:
@@ -210,7 +229,7 @@ async def stream_replay_events(
                     yield f"event: quota_exceeded\ndata: {json.dumps({'detail': str(exc), 'state': _serialize_replay_state(state)})}\n\n"
                     break
 
-            yield f"event: state\ndata: {json.dumps(_serialize_replay_state(state))}\n\n"
+            yield f"id: {state.cursor}\nevent: state\ndata: {json.dumps(_serialize_replay_state(state))}\n\n"
             if state.status != "running":
                 break
             await asyncio.sleep(max(0.2, float(state.interval_sec)))

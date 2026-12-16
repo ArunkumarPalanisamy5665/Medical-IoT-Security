@@ -194,3 +194,14 @@ Adding RBAC transforms the application from a single-user ML prototype into a re
 1. **Do NOT adopt code** from Repo 1 (synthetic `FeatureBuilder`, missing `xgboost` dependency, Windows-only `tshark`) or Repo 2 (no `LICENSE`, CICIDS2017 enterprise schema, broken `SyntheticTrafficSimulator`).
 2. **Approve P0 + P1 first** (in-memory prediction caching + Recorded Dataset Replay Simulation on genuine held-out `CICIoMT2024` records) to immediately elevate the hardware-free academic demonstration.
 3. **Approve P2 next** (SQLite + Argon2id User Management, server-side RBAC for `Admin` and `Security Analyst`, and Security Audit Logs) to complete the cybersecurity governance story.
+
+---
+
+## 11. Extended Reference Platform Analysis (Phase 2 Extension)
+
+| Reference | License | Architecture & Highlights | Adopted / Adapted | Rejected & Why |
+| :--- | :--- | :--- | :--- | :--- |
+| **`Tahha2003/IoT-Security-Monitoring-Threat-Detection-Platform-Dashboard`** | MIT | React SPA + `demo-server.js` single-port server + WebSocket stream | Single-port FastAPI + React SPA serving, live streaming alert feed, IoT protocol/device labels | Rejected `demo-server.js` random mock alert generator (`randItem`, `randFloat`) — replaced with genuine `CICIoMT2024` ML inference |
+| **`wazuh/wazuh`** | GPLv2 (`NOASSERTION`) | Enterprise XDR/SIEM with C/C++ agents & OpenSearch | Conceptual alert-to-incident lifecycle (`Detected -> Acknowledged -> Investigating -> Resolved`), audit trail | Rejected C/C++ agents, OpenSearch cluster, and GPLv2 code (too heavy for 8 GB RAM hardware-free scope) |
+| **`SiteQ8/secopsdash`** | MIT | React + TypeScript + Tailwind + Lucide SOC dashboard | SOC command-center visual hierarchy, severity triage & responsive card density | Rejected static frontend-only demo data; wired to real FastAPI + SQLite + XGBoost/SHAP |
+| **`Sevdeilge/ML-Based-Real-Time-IoMT-IDS`** | MIT | FastAPI + Streamlit + Windows `tshark.exe` + 21-feature XGBoost | Confirmed IoMT attack taxonomy (`MQTT`, `Spoofing`, `DoS`, `DDoS`, `Recon`) | Rejected synthetic modulo `FeatureBuilder` and Windows-only `tshark.exe` |

@@ -138,6 +138,58 @@ def run_saas_qa() -> Dict[str, Any]:
             "pdf_downloaded": dl.suggested_filename.endswith(".pdf"),
         }
 
+        # 8b. Academic Mode & 19-Step Demo Workflow
+        page.get_by_role("button", name="Academic", exact=True).click()
+        page.wait_for_url("**/app/academic")
+        page.wait_for_timeout(600)
+        page.get_by_role("button", name="Run Recorded Normal Traffic").click()
+        page.wait_for_timeout(2000)
+        page.get_by_role("button", name="Run Recorded DDoS Attack").click()
+        page.wait_for_timeout(2200)
+        page.get_by_role("button", name="Explain Latest Replayed Flow").click()
+        page.wait_for_selector("text=Top Feature Drivers", timeout=10000)
+        page.screenshot(path=str(OUT_DIR / "15_academic_demo.png"), full_page=True)
+        acad_text = page.inner_text("body")
+        results["pages"]["Academic Mode"] = {
+            "normal_replayed": "Replayed 5 Normal Flows" in acad_text,
+            "ddos_detected": "Detected" in acad_text and "Malicious Flows" in acad_text,
+            "shap_drivers_shown": "Top Feature Drivers" in acad_text,
+        }
+
+        # 8c. Virtual Hospital Network
+        page.get_by_role("link", name="Virtual Hospital", exact=True).click()
+        page.wait_for_url("**/app/hospital")
+        page.wait_for_timeout(900)
+        page.get_by_role("button", name="ECG Monitor").click()
+        page.wait_for_timeout(400)
+        page.screenshot(path=str(OUT_DIR / "16_virtual_hospital.png"), full_page=True)
+        hosp_text = page.inner_text("body")
+        results["pages"]["Virtual Hospital"] = {
+            "has_virtual_disclaimer": "Virtual / Illustrative Devices Only" in hosp_text,
+            "has_7_devices": all(d in hosp_text for d in ["Network Gateway", "ECG Monitor", "Ventilator", "Infusion Pump", "Pulse Oximeter", "Smart Hospital Bed", "Medical Sensor"]),
+            "echarts_canvases": page.locator("canvas").count(),
+        }
+
+        # Switch back to Enterprise Mode -> Alerts & Incidents Lifecycle
+        page.get_by_role("button", name="Enterprise", exact=True).click()
+        page.wait_for_url("**/app/overview")
+        page.wait_for_timeout(500)
+        page.get_by_role("link", name="Alerts & Incidents").click()
+        page.wait_for_url("**/app/incidents")
+        page.wait_for_timeout(700)
+        page.locator("tbody tr").first.click()
+        page.wait_for_timeout(300)
+        page.get_by_role("button", name="Create Incident").click()
+        page.wait_for_timeout(800)
+        page.get_by_role("button", name="Update Incident Status").click()
+        page.wait_for_timeout(800)
+        page.screenshot(path=str(OUT_DIR / "17_alerts_incidents.png"), full_page=True)
+        inc_text = page.inner_text("body")
+        results["pages"]["Alerts & Incidents"] = {
+            "incident_created_and_updated": "Investigating" in inc_text,
+            "has_admin_disclaimer": "administrative investigation status" in inc_text,
+        }
+
         # 9. Users & Audit Logs (Create Analyst)
         page.get_by_role("link", name="Users & Audit").click()
         page.wait_for_url("**/app/users")

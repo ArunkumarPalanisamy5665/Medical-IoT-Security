@@ -62,7 +62,7 @@ export function ExplainableAIPage() {
     ],
   };
 
-  const localContribs = (localResult?.explanation?.contributions || []).slice(0, 10).reverse();
+  const localContribs = (localResult?.explanation?.top_factors || []).slice(0, 10).reverse();
   const localOption: EChartsOption = {
     tooltip: { trigger: "axis", backgroundColor: ct.tooltipBg, borderColor: ct.tooltipBorder, textStyle: { color: ct.titleColor } },
     grid: { left: 165, right: 20, top: 16, bottom: 28 },

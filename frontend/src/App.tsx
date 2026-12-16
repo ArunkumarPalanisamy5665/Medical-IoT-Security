@@ -7,6 +7,9 @@ import { LandingPage } from "@/pages/LandingPage";
 import { PricingPage } from "@/pages/PricingPage";
 import { LoginPage } from "@/pages/LoginPage";
 import { OverviewPage } from "@/pages/OverviewPage";
+import { AcademicDemoPage } from "@/pages/AcademicDemoPage";
+import { VirtualHospitalPage } from "@/pages/VirtualHospitalPage";
+import { AlertsIncidentsPage } from "@/pages/AlertsIncidentsPage";
 import { ReplayPage } from "@/pages/ReplayPage";
 import { PredictionPage } from "@/pages/PredictionPage";
 import { ModelsPage } from "@/pages/ModelsPage";
@@ -68,6 +71,9 @@ function AppRoutes() {
         }
       >
         <Route index element={<Navigate to="/app/overview" replace />} />
+        <Route path="academic" element={<AcademicDemoPage />} />
+        <Route path="hospital" element={<VirtualHospitalPage />} />
+        <Route path="incidents" element={<AlertsIncidentsPage />} />
         <Route path="overview" element={<OverviewPage />} />
         <Route path="replay" element={<ReplayPage />} />
         <Route path="predict" element={<PredictionPage />} />

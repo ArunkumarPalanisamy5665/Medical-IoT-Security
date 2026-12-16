@@ -15,7 +15,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
-from api.routers import auth, dashboard, datasets, models, predict, replay, xai_reports_users
+from api.routers import auth, dashboard, datasets, incidents, models, predict, replay, xai_reports_users
 from config.settings import AUTH_DB_PATH
 from src.auth_service import try_env_admin_bootstrap
 
@@ -67,6 +67,7 @@ app.include_router(datasets.router)
 app.include_router(models.router)
 app.include_router(predict.router)
 app.include_router(replay.router)
+app.include_router(incidents.router)
 app.include_router(xai_reports_users.router)
 
 # Serve built React SPA if frontend/dist exists

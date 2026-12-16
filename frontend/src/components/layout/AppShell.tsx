@@ -3,15 +3,18 @@ import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
   Activity,
+  AlertOctagon,
   ChevronLeft,
   ChevronRight,
   Cpu,
   Database,
   FileText,
+  GraduationCap,
   LayoutDashboard,
   LogOut,
   Menu,
   Moon,
+  Network,
   PlayCircle,
   Search,
   Settings,
@@ -24,6 +27,7 @@ import {
 } from "lucide-react";
 import { api } from "@/lib/api";
 import { useAuthStore } from "@/stores/authStore";
+import { useModeStore } from "@/stores/modeStore";
 import { useThemeStore } from "@/stores/themeStore";
 import { Badge } from "@/components/ui/Primitives";
 import { formatNumber } from "@/lib/utils";
@@ -33,19 +37,23 @@ interface NavItem {
   label: string;
   icon: React.ComponentType<{ className?: string }>;
   permission: string;
+  modes: ("enterprise" | "academic")[];
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { to: "/app/overview", label: "Dashboard", icon: LayoutDashboard, permission: "view_dashboard" },
-  { to: "/app/replay", label: "Map & Replay", icon: PlayCircle, permission: "run_replay" },
-  { to: "/app/predict", label: "Threat Hunt", icon: ShieldAlert, permission: "run_prediction" },
-  { to: "/app/models", label: "Detections & ML", icon: Cpu, permission: "view_model_eval" },
-  { to: "/app/xai", label: "Explainable AI", icon: Activity, permission: "view_xai" },
-  { to: "/app/reports", label: "Reports", icon: FileText, permission: "export_reports" },
-  { to: "/app/datasets", label: "Datasets", icon: Database, permission: "manage_datasets" },
-  { to: "/app/preprocessing", label: "Preprocessing", icon: Sliders, permission: "run_preprocessing" },
-  { to: "/app/users", label: "Users & Audit", icon: Users, permission: "manage_users" },
-  { to: "/app/settings", label: "Settings & Plan", icon: Settings, permission: "view_dashboard" },
+  { to: "/app/academic", label: "Academic Demo", icon: GraduationCap, permission: "view_dashboard", modes: ["academic"] },
+  { to: "/app/overview", label: "Dashboard", icon: LayoutDashboard, permission: "view_dashboard", modes: ["enterprise"] },
+  { to: "/app/hospital", label: "Virtual Hospital", icon: Network, permission: "view_dashboard", modes: ["enterprise", "academic"] },
+  { to: "/app/replay", label: "Map & Replay", icon: PlayCircle, permission: "run_replay", modes: ["enterprise", "academic"] },
+  { to: "/app/incidents", label: "Alerts & Incidents", icon: AlertOctagon, permission: "view_dashboard", modes: ["enterprise"] },
+  { to: "/app/predict", label: "Threat Hunt", icon: ShieldAlert, permission: "run_prediction", modes: ["enterprise"] },
+  { to: "/app/models", label: "Detections & ML", icon: Cpu, permission: "view_model_eval", modes: ["enterprise", "academic"] },
+  { to: "/app/xai", label: "Explainable AI", icon: Activity, permission: "view_xai", modes: ["enterprise", "academic"] },
+  { to: "/app/reports", label: "Reports", icon: FileText, permission: "export_reports", modes: ["enterprise", "academic"] },
+  { to: "/app/datasets", label: "Datasets", icon: Database, permission: "manage_datasets", modes: ["enterprise"] },
+  { to: "/app/preprocessing", label: "Preprocessing", icon: Sliders, permission: "run_preprocessing", modes: ["enterprise"] },
+  { to: "/app/users", label: "Users & Audit", icon: Users, permission: "manage_users", modes: ["enterprise"] },
+  { to: "/app/settings", label: "Settings & Plan", icon: Settings, permission: "view_dashboard", modes: ["enterprise", "academic"] },
 ];
 
 export function AppShell() {
@@ -53,6 +61,7 @@ export function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [quickSearch, setQuickSearch] = useState("");
   const { theme, toggleTheme } = useThemeStore();
+  const { mode, setMode } = useModeStore();
   const { user, hasPermission, logout } = useAuthStore();
   const navigate = useNavigate();
 
@@ -62,7 +71,9 @@ export function AppShell() {
     refetchInterval: 30000,
   });
 
-  const visibleNav = NAV_ITEMS.filter((item) => hasPermission(item.permission));
+  const visibleNav = NAV_ITEMS.filter(
+    (item) => hasPermission(item.permission) && item.modes.includes(mode)
+  );
 
   async function handleLogout() {
     await logout();
@@ -216,7 +227,38 @@ export function AppShell() {
             </form>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
+            {/* Academic / Enterprise Mode Switcher (never bypasses auth/RBAC/quotas) */}
+            <div className="inline-flex rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-alt)] p-0.5 text-[11px] font-semibold">
+              <button
+                type="button"
+                onClick={() => {
+                  setMode("academic");
+                  navigate("/app/academic");
+                }}
+                className={`rounded-md px-2.5 py-1 cursor-pointer transition-colors ${
+                  mode === "academic"
+                    ? "bg-[var(--accent-primary)] text-white"
+                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                Academic
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMode("enterprise");
+                  navigate("/app/overview");
+                }}
+                className={`rounded-md px-2.5 py-1 cursor-pointer transition-colors ${
+                  mode === "enterprise"
+                    ? "bg-[var(--accent-primary)] text-white"
+                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                Enterprise
+              </button>
+            </div>
             {user && (
               <Badge variant={user.role === "admin" ? "warning" : "accent"} className="hidden md:inline-flex">
                 {user.role === "admin" ? "ADMIN MODE" : "ANALYST MODE"}
