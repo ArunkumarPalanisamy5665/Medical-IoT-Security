@@ -34,7 +34,7 @@
    ```bash
    python scripts/download_dataset.py
    ```
-   Or place `CICIoMT2024` / `WUSTL-EHMS-2020` CSV files into `datasets/raw/`.
+   Or place the `CICIoMT2024` CSV file (`CICIoMT2024_dataset.csv`) into `datasets/raw/`.
 
 4. **(Optional) Retrain Models from Scratch:**
    Pre-trained models and evaluation artifacts are already included in `models/`. To retrain:

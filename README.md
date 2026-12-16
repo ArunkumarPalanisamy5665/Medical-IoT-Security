@@ -24,7 +24,7 @@ Opens **React + FastAPI SaaS** at `http://localhost:8000` (Public Landing `/`, P
 
 ## Verification
 ```bash
-.venv/bin/pytest -v                         # 18 passed (ML, Replay, Auth/RBAC, FastAPI, Quotas)
+.venv/bin/pytest -v                         # 22 passed (ML, Replay, Auth/RBAC, FastAPI, Quotas)
 cd frontend && npx tsc --noEmit && npm run build
 .venv/bin/python scripts/qa_react_playwright.py
 ```

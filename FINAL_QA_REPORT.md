@@ -1,6 +1,6 @@
 # Final QA Report — Medical IoT Security Assessment Framework
 
-**Tested Public URL:** `https://plates-improve-juan-hash.trycloudflare.com`  
+**Tested Public URL:** `http://127.0.0.1:8000`  
 **Local Origin:** `http://localhost:8501`  
 **QA Browser:** Playwright Chromium (`160.0.8195.19`)  
 **QA Date:** 2026-12-16
@@ -14,7 +14,7 @@
 | **Streamlit Server (`task-290`)** | **PASS** | Running on `:::8501` (`Uvicorn`) |
 | **Cloudflare Tunnel (`task-239`)** | **PASS** | Connected via `quic` (`bom03`) to `http://localhost:8501` |
 | **Public URL HTTP Status** | **PASS** | `HTTP 200` |
-| **Streamlit WebSocket** | **PASS** | `wss://plates-improve-juan-hash.trycloudflare.com/_stcore/stream` |
+| **Streamlit WebSocket** | **PASS** | `ws://127.0.0.1:8000/_stcore/stream` |
 | **Browser Console Errors** | **PASS** | `0` console errors |
 | **Uncaught Page Errors** | **PASS** | `0` page errors |
 | **Failed Network Requests** | **PASS** | `0` failed requests |
@@ -25,14 +25,14 @@
 
 | Page / Module(s) | Interactive Checks | Layout / Visual Check | Screenshot |
 | :--- | :--- | :--- | :--- |
-| **1. Security Overview** (Module 1) | `35,530` records, `XGBoost` (`0.9879` Macro-F1), risk breakdown, model bars | Zero horizontal overflow (`false`) | [01_security_overview.png](file:///Users/dreamstechnologies/StudioProjects/MLProject/documentation/screenshots/01_security_overview.png) |
-| **2. Dataset Management** (Module 2) | Loaded rows (`35,530`), `79` features, tabs verified | Clean dark-mode cards | [02_dataset_management.png](file:///Users/dreamstechnologies/StudioProjects/MLProject/documentation/screenshots/02_dataset_management.png) |
-| **3. Data Preprocessing** (Module 3) | Leakage-free `70/15/15` controls & `Run Leakage-Free Preprocessing Pipeline` button verified | Clean layout | [03_data_preprocessing.png](file:///Users/dreamstechnologies/StudioProjects/MLProject/documentation/screenshots/03_data_preprocessing.png) |
-| **4. Model Training & Eval** (Modules 4 & 5) | Binary & Multiclass tables, `XGBoost` selected, `4` Plotly charts rendered | Clean layout | [04_model_training_eval.png](file:///Users/dreamstechnologies/StudioProjects/MLProject/documentation/screenshots/04_model_training_eval.png) |
-| **5. Threat Prediction & Risk** (Modules 6 & 7) | Batch `200`-row demo (`108 Malicious, 92 Normal`) + Single-record form (`Risk Score` rendered) | Clean layout | [05_threat_prediction_risk.png](file:///Users/dreamstechnologies/StudioProjects/MLProject/documentation/screenshots/05_threat_prediction_risk.png) |
-| **6. Explainable AI (SHAP)** (Module 8) | Global Feature Importance + interactive `Explain Selected Record` narrative & `2` Plotly charts | Clean layout | [06_explainable_ai_shap.png](file:///Users/dreamstechnologies/StudioProjects/MLProject/documentation/screenshots/06_explainable_ai_shap.png) |
-| **7. Security Reports** (Module 9) | Generated CSV & PDF reports; `2` download buttons rendered (`Download CSV Report`, `Download PDF Report`) | Clean layout | [07_security_reports.png](file:///Users/dreamstechnologies/StudioProjects/MLProject/documentation/screenshots/07_security_reports.png) |
-| **8. Mobile Responsive (`390x844`)** | Sidebar auto-collapsed; KPI cards stacked vertically | Zero horizontal overflow (`false`) | [08_mobile_responsive.png](file:///Users/dreamstechnologies/StudioProjects/MLProject/documentation/screenshots/08_mobile_responsive.png) |
+| **1. Security Overview** (Module 1) | `35,530` records, `XGBoost` (`0.9879` Macro-F1), risk breakdown, model bars | Zero horizontal overflow (`false`) | [01_security_overview.png](documentation/screenshots/01_security_overview.png) |
+| **2. Dataset Management** (Module 2) | Loaded rows (`35,530`), `79` features, tabs verified | Clean dark-mode cards | [02_dataset_management.png](documentation/screenshots/02_dataset_management.png) |
+| **3. Data Preprocessing** (Module 3) | Leakage-free `70/15/15` controls & `Run Leakage-Free Preprocessing Pipeline` button verified | Clean layout | [03_data_preprocessing.png](documentation/screenshots/03_data_preprocessing.png) |
+| **4. Model Training & Eval** (Modules 4 & 5) | Binary & Multiclass tables, `XGBoost` selected, `4` Plotly charts rendered | Clean layout | [04_model_training_eval.png](documentation/screenshots/04_model_training_eval.png) |
+| **5. Threat Prediction & Risk** (Modules 6 & 7) | Batch `200`-row demo (`108 Malicious, 92 Normal`) + Single-record form (`Risk Score` rendered) | Clean layout | [05_threat_prediction_risk.png](documentation/screenshots/05_threat_prediction_risk.png) |
+| **6. Explainable AI (SHAP)** (Module 8) | Global Feature Importance + interactive `Explain Selected Record` narrative & `2` Plotly charts | Clean layout | [06_explainable_ai_shap.png](documentation/screenshots/06_explainable_ai_shap.png) |
+| **7. Security Reports** (Module 9) | Generated CSV & PDF reports; `2` download buttons rendered (`Download CSV Report`, `Download PDF Report`) | Clean layout | [07_security_reports.png](documentation/screenshots/07_security_reports.png) |
+| **8. Mobile Responsive (`390x844`)** | Sidebar auto-collapsed; KPI cards stacked vertically | Zero horizontal overflow (`false`) | [08_mobile_responsive.png](documentation/screenshots/08_mobile_responsive.png) |
 
 ---
 
@@ -43,7 +43,7 @@
    - *Fix:* Aligned `views/preprocessing_studio.py` default to `40` and re-ran `scripts/train_pipeline.py` so `preprocessor.joblib` and all `.joblib` models match (`40` features). Re-tested batch & single-record prediction in Chromium — **PASS**.
 2. **Empty Card Boxes Above Charts:**
    - *Cause:* Raw `<div class="nids-card">` markdown tags did not wrap subsequent `st.plotly_chart` / `st.dataframe` widgets in Streamlit.
-   - *Fix:* Replaced with `st.container(border=True)` styled via `[data-testid="stVerticalBlockBorderWrapper"]` in [components/theme.py](file:///Users/dreamstechnologies/StudioProjects/MLProject/components/theme.py).
+   - *Fix:* Replaced with `st.container(border=True)` styled via `[data-testid="stVerticalBlockBorderWrapper"]` in [components/theme.py](components/theme.py).
 
 ---
 

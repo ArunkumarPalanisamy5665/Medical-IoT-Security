@@ -34,6 +34,12 @@ IDENTIFIER_COLUMNS = {
     "stime",
     "ltime",
     "flgs",  # In WUSTL-EHMS-2020, raw Flgs/MACs can correlate with testbed setup
+    "src_port",
+    "dst_port",
+    "srcport",
+    "dstport",
+    "source_port",
+    "destination_port",
 }
 
 # Candidate target column names across CICIoMT2024, WUSTL-EHMS-2020, and custom IoMT CSVs
@@ -265,6 +271,15 @@ def load_csv_dataset(
     # Attach normalized targets
     feature_df["binary_label"] = binary_label.values
     feature_df["attack_category"] = attack_category.values
+
+    # Preserve capture timestamp internally for per-category chronological splitting
+    # without exposing it as an ML input feature.
+    for ts_col in df.columns:
+        if _normalize_col_name(ts_col) in {"timestamp", "stime", "ltime"}:
+            parsed_ts = pd.to_datetime(df[ts_col], errors="coerce")
+            if parsed_ts.notna().any():
+                feature_df["_capture_timestamp"] = parsed_ts.values
+                break
 
     bin_counts = feature_df["binary_label"].value_counts().to_dict()
     bin_dist = {("Normal" if int(k) == 0 else "Malicious"): int(v) for k, v in bin_counts.items()}

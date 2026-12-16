@@ -132,3 +132,36 @@ def test_cached_vs_uncached_predictions_and_thread_safety(sample_csv_path, tmp_p
         for fut in futures:
             out_df, _ = fut.result()
             assert len(out_df) == 1
+
+
+def test_single_record_risk_score_matches_different_batches(sample_csv_path, tmp_path):
+    """Req 4: Same record must receive identical Risk_Score alone and inside different batches."""
+    df, val = load_csv_dataset(sample_csv_path)
+    prepared = prepare_ml_datasets(df, max_features=6)
+    save_preprocessing_bundle(
+        prepared,
+        raw_feature_columns=val.feature_columns,
+        numeric_columns=val.numeric_columns,
+        categorical_columns=val.categorical_columns,
+        output_dir=tmp_path,
+    )
+    train_and_evaluate_all(
+        prepared=prepared,
+        model_names=["Decision Tree", "Random Forest"],
+        calibrate_probabilities=False,
+        models_dir=tmp_path,
+    )
+
+    features = df.drop(columns=["binary_label", "attack_category"]).copy()
+    target_row = features.iloc[[0]]
+    batch_a = features.iloc[:5]
+    batch_b = pd.concat([features.iloc[[0]], features.iloc[10:25]], ignore_index=True)
+
+    res_single, _ = predict_records(target_row, "Random Forest", "Random Forest", models_dir=tmp_path)
+    res_a, _ = predict_records(batch_a, "Random Forest", "Random Forest", models_dir=tmp_path)
+    res_b, _ = predict_records(batch_b, "Random Forest", "Random Forest", models_dir=tmp_path)
+
+    assert res_single.iloc[0]["Risk_Score"] == res_a.iloc[0]["Risk_Score"]
+    assert res_single.iloc[0]["Risk_Score"] == res_b.iloc[0]["Risk_Score"]
+    assert res_single.iloc[0]["Risk_Level"] == res_a.iloc[0]["Risk_Level"]
+    assert res_single.iloc[0]["Risk_Level"] == res_b.iloc[0]["Risk_Level"]

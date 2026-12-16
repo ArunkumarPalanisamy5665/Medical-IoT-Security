@@ -10,7 +10,7 @@
 
 ```mermaid
 flowchart LR
-    A["IoMT CSV Dataset<br/>(CICIoMT2024 / WUSTL-EHMS-2020)"] --> B["Data Loader & Validator<br/>(src/data_loader.py)"]
+    A["IoMT CSV Dataset<br/>(CICIoMT2024)"] --> B["Data Loader & Validator<br/>(src/data_loader.py)"]
     B --> C["Leakage-Free Preprocessing<br/>& Feature Selection<br/>(src/preprocessing.py)"]
     C --> D["Model Training & Calibration<br/>(DT, RF, XGBoost, LR)<br/>(src/model_training.py)"]
     D --> E["Independent Evaluation<br/>(Macro-F1, FPR, FNR, AUC)<br/>(src/model_evaluation.py)"]

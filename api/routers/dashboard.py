@@ -32,16 +32,6 @@ def dashboard_overview(user: dict = Depends(require_permission("view_dashboard")
 
     eval_summary = get_cached_eval_summary(MODELS_DIR) or None
 
-    segment_trend = []
-    if active_df is not None and not active_df.empty:
-        n_buckets = 10
-        indices = np.array_split(np.arange(len(active_df)), n_buckets)
-        for idx, chunk in enumerate(indices, start=1):
-            sub = active_df.iloc[chunk]
-            norm_cnt = int((sub["binary_label"] == 0).sum())
-            mal_cnt = int((sub["binary_label"] == 1).sum())
-            segment_trend.append({"segment": f"S{idx}", "normal": norm_cnt, "malicious": mal_cnt})
-
     model_comparison = []
     if eval_summary:
         for m_name, splits in eval_summary.get("binary_metrics", {}).items():
@@ -71,7 +61,6 @@ def dashboard_overview(user: dict = Depends(require_permission("view_dashboard")
         }
         if eval_summary
         else None,
-        "segment_trend": segment_trend,
         "billing": billing,
         "system_status": "Models Ready & Evaluated" if eval_summary else "Awaiting Model Training",
     }
